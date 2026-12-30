@@ -1,0 +1,15 @@
+export const lookalike = {
+  spec: null,
+  photo: null,
+  zone: 'c',
+  request: null,
+  message: '',
+  model: null,
+  requestId: 0,
+  editorPlace: 'adopt',
+  brush: null,
+  brushYaw: 0.35,
+  activeStroke: null,
+  isManual: false,
+  keepSpec: null,
+};

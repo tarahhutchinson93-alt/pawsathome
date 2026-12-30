@@ -1,0 +1,131 @@
+#top {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+#top > * {
+  pointer-events: auto;
+}
+.card {
+  background: var(--paper);
+  border-radius: 22px;
+  box-shadow:
+    0 3px 0 #d9b98a,
+    0 8px 22px #7a4b2433;
+}
+#who {
+  padding: 8px;
+  width: min(320px, 64vw);
+}
+#tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+#tabs button {
+  flex: 1 1 27%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tabs button[aria-pressed='true'] {
+  background: var(--soft);
+}
+#tabs .add {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--line);
+}
+#needs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  padding: 0 6px 3px;
+  font-size: 13px;
+}
+#needs b {
+  display: block;
+  height: 9px;
+  border-radius: 6px;
+  background: #f0dfc2;
+  overflow: hidden;
+}
+#needs b i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.4s;
+}
+#right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+#coins {
+  padding: 8px 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 18px;
+  font-size: 17px;
+}
+#coins svg {
+  width: 20px;
+  height: 20px;
+}
+#coins {
+  position: relative;
+  min-height: 46px;
+}
+#coins .how {
+  font-size: 14px;
+  background: var(--go2);
+  color: #fff;
+  border-radius: 11px;
+  padding: 3px 9px;
+}
+#plus {
+  position: absolute;
+  right: 100%;
+  margin-right: 8px;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: 5px #a8650a;
+  paint-order: stroke fill;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+#plus.on {
+  opacity: 1;
+}
+.round {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  box-shadow:
+    0 3px 0 #d9b98a,
+    0 6px 14px #7a4b2433;
+}
+.round:active,
+.big:active {
+  transform: translateY(2px);
+}

@@ -1,0 +1,28 @@
+{
+  "name": "paws-at-home",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A cozy 3D dog and cat game for the browser",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "format": "prettier --write index.html src styles tests tools docs README.md",
+    "lint": "eslint src tests tools && node tools/check-magic-numbers.mjs",
+    "test": "node --test tests/unit/*.test.js",
+    "test:browser": "node tests/browser/smoke.mjs",
+    "build:single-file": "node tools/build-single-file.mjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "^7.25.0",
+    "@babel/traverse": "^7.25.0",
+    "esbuild": "^0.24.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "playwright": "^1.48.0",
+    "prettier": "^3.3.0"
+  },
+  "prettier": {
+    "printWidth": 110,
+    "singleQuote": true
+  }
+}

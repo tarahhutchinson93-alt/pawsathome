@@ -1,0 +1,21 @@
+{
+  "main.js": 0,
+  "activities": 1879,
+  "app": 10,
+  "audio": 586,
+  "core": 10,
+  "creatures": 648,
+  "engine": 192,
+  "game": 63,
+  "games": 413,
+  "house": 736,
+  "input": 75,
+  "outings": 765,
+  "pets": 2883,
+  "save": 50,
+  "scripting": 12,
+  "seasons": 64,
+  "state": 0,
+  "ui": 56,
+  "wardrobe": 766
+}

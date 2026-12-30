@@ -1,0 +1,120 @@
+/**
+ * Plays the real game in a headless browser: every activity in every place, then a save and reload.
+ * Run with `npm run test:browser`. Install a browser once with `npx playwright install chromium`.
+ */
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { startServer } from '../../tools/serve.mjs';
+
+const PLACES = ['living', 'yard', 'park', 'beach', 'woods', 'hike', 'farm'];
+const SECONDS_PER_ACTIVITY = 6;
+const BOOT_TIMEOUT_MS = 120_000;
+
+const pet = (id, breed, name) => ({
+  id,
+  breed,
+  name,
+  age: 14,
+  loc: 'living',
+  food: 70,
+  water: 70,
+  clean: 80,
+  joy: 75,
+  energy: 90,
+  wear: {},
+  tr: {},
+});
+const SAVE = {
+  v: 1,
+  t: Date.now(),
+  coins: 500,
+  snd: false,
+  pets: [pet('a', 'dane', 'Blue'), pet('b', 'ginger', 'Oreo')],
+};
+
+const server = await startServer(0);
+const browser = await chromium.launch({
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+const page = await browser.newPage({ viewport: { width: 900, height: 640 } });
+const errors = [];
+page.on('pageerror', (error) => errors.push(error.message));
+page.on('response', (response) => {
+  if (response.status() >= 400 && response.url().includes('localhost'))
+    errors.push(`${response.status()} ${response.url()}`);
+});
+
+const waitForGame = () => page.waitForSelector('#load', { state: 'detached', timeout: BOOT_TIMEOUT_MS });
+
+try {
+  // the game loop is driven by hand so the test does not depend on the speed of this machine
+  await page.addInitScript((save) => {
+    window.__still = true;
+    if (!localStorage.getItem('paws-at-home-v1'))
+      localStorage.setItem('paws-at-home-v1', JSON.stringify(save));
+  }, SAVE);
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await waitForGame();
+
+  for (const place of PLACES) {
+    const played = await page.evaluate(
+      async ([placeKey, secondsEach]) => {
+        const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+        const [
+          { stepGame },
+          { visitPlace },
+          { activityMenuFor },
+          { startActivity, ACTIVITIES },
+          { stopAll },
+          { session },
+        ] = await Promise.all(
+          [
+            'engine/game-loop',
+            'house/travel',
+            'activities/menus',
+            'activities/home/base-activities',
+            'scripting/script-runner',
+            'state/session',
+          ].map(load),
+        );
+        const run = (duration) => {
+          for (let elapsed = 0; elapsed < duration; elapsed += 1 / 30) stepGame(1 / 30);
+        };
+        if (placeKey !== 'living') {
+          visitPlace(placeKey);
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+        }
+        run(1);
+        const menu = activityMenuFor(placeKey === 'living' ? 'room' : placeKey);
+        for (const [key, label] of menu) {
+          if (!ACTIVITIES[key])
+            throw new Error(`"${label}" is on the ${placeKey} menu but "${key}" is not registered`);
+          stopAll();
+          startActivity(key, session.selectedPet);
+          run(secondsEach);
+        }
+        stopAll();
+        return menu.length;
+      },
+      [place, SECONDS_PER_ACTIVITY],
+    );
+    console.log(`${place}: ${played} activities`);
+  }
+
+  await page.evaluate(async () => {
+    const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);
+    savedGame.coins = 1234;
+    saveGame();
+  });
+  await page.reload();
+  await waitForGame();
+  const coins = await page.evaluate(
+    async () => (await import(new URL('src/save/game-save.js', location.href).href)).savedGame.coins,
+  );
+  assert.ok(coins >= 1234, 'progress survives a reload');
+  assert.deepEqual(errors, []);
+  console.log('All good.');
+} finally {
+  await browser.close();
+  server.close();
+}

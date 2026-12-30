@@ -1,0 +1,125 @@
+/**
+ * What the Explore menu offers in each place, in order: [activity key, button label].
+ * The key is the name the activity is registered under in ACTIVITIES.
+ */
+import { SEASONAL_ACTIVITIES } from '../seasons/seasons.js';
+import { season } from '../state/season.js';
+
+const COPY_THE_LEADER = ['leader', 'Copy the leader'];
+const PICNIC = ['picnic', 'Picnic together'];
+const HIDE_AND_SEEK = ['seek3', 'Hide and seek'];
+const FAMILY_ACTIVITIES = [COPY_THE_LEADER, PICNIC];
+
+const DIG = ['dig', 'Dig'];
+const JUMP_COURSE = ['course', 'Jump course'];
+const TUNNEL = ['tunnel', 'Tunnel'];
+const TREAT_CUPS = ['cups', 'Treat cups'];
+const ROLL_ABOUT = ['roll', 'Roll about'];
+
+const ACTIVITY_MENUS = {
+  room: [TREAT_CUPS, ['paint', 'Paw painting'], ['piano', 'Floor piano'], COPY_THE_LEADER],
+
+  yard: [
+    HIDE_AND_SEEK,
+    ...FAMILY_ACTIVITIES,
+    JUMP_COURSE,
+    DIG,
+    ['roll', 'Roll in grass'],
+    ['house', 'Little house'],
+    TREAT_CUPS,
+    TUNNEL,
+  ],
+
+  park: [
+    ['manners', 'Meet the regulars'],
+    ['pack', 'Run with the pack'],
+    ['agil', 'Agility line'],
+    ['launch', 'Ball machine race'],
+    ['king', 'King of the hill'],
+    ['splashp', 'Splash pad'],
+    ['pit', 'Digging race'],
+    ...FAMILY_ACTIVITIES,
+    ['news', 'Sniff the hydrant'],
+    ['ducks', 'Duck pond'],
+    JUMP_COURSE,
+    TUNNEL,
+    DIG,
+    ROLL_ABOUT,
+  ],
+
+  beach: [
+    ['allin', 'Everybody in!'],
+    ['bball', 'Beach ball'],
+    ['dockd', 'Dock diving'],
+    ['surf', 'Surfing'],
+    ['tide', 'Tide pool'],
+    ['treas', 'Treasure hunt'],
+    ['bury', 'Bury a friend'],
+    ['gullz', 'Chase the gulls'],
+    ...FAMILY_ACTIVITIES,
+    ['swim', 'Go for a swim'],
+    ['waves', 'Chase the waves'],
+    ['castle', 'Sandcastle'],
+    ['crab', 'Follow the crab'],
+    ['towel', 'Nap on the towel'],
+    DIG,
+    ['roll', 'Roll in the sand'],
+  ],
+
+  woods: [
+    HIDE_AND_SEEK,
+    ...FAMILY_ACTIVITIES,
+    ['trail', 'Follow the trail'],
+    ['log', 'Balance on the log'],
+    ['squirrel', 'Chase a squirrel'],
+    ['stream', 'Drink from the stream'],
+    ['pile', 'Leaf pile'],
+    DIG,
+    ROLL_ABOUT,
+  ],
+
+  hike: [
+    ['trek', 'Hike the long trail'],
+    HIDE_AND_SEEK,
+    ...FAMILY_ACTIVITIES,
+    ['climb', 'Climb to the lookout'],
+    ['deer', 'Meet the deer'],
+    ['marm', 'Marmot peekaboo'],
+    ['falls', 'Waterfall splash'],
+    ['echo', 'Call across the valley'],
+    ['roll', 'Roll in the grass'],
+    DIG,
+  ],
+
+  farm: [
+    ['chores', 'Chore list'],
+    ...FAMILY_ACTIVITIES,
+    ['job', 'Do your best job'],
+    ['feed', 'Feed the animals'],
+    ['fherd', 'Bring in the sheep'],
+    ['eggs', 'Find the eggs'],
+    ['cart', 'Pull the pumpkin cart'],
+    ['mice', 'Barn mouse patrol'],
+    ['apples', 'Catch the apples'],
+    ['dlings', 'Round up the ducklings'],
+    ['crows', 'Shoo the crows'],
+    ['cowm', 'Meet the cow'],
+    ['mud', 'Mud with the pig'],
+    ['hay', 'Climb the hay'],
+    ['roll', 'Roll in the grass'],
+  ],
+};
+
+/** The same activity goes by another name when there is snow on the ground. */
+const WINTER_LABELS = {
+  'Roll in grass': 'Roll in snow',
+  'Roll about': 'Roll in snow',
+  'Leaf pile': 'Snow pile',
+};
+
+/** The menu for a place ('room' for anywhere indoors), adjusted for the season. */
+export function activityMenuFor(placeKey) {
+  const seasonal = placeKey === 'yard' ? SEASONAL_ACTIVITIES[season.index] : [];
+  const menu = [...ACTIVITY_MENUS[placeKey], ...seasonal];
+  return season.isWinter ? menu.map(([key, label]) => [key, WINTER_LABELS[label] ?? label]) : menu;
+}

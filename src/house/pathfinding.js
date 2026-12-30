@@ -1,0 +1,186 @@
+/**
+ * Finding a way round the furniture
+ */
+import { clamp, lerp } from '../core/helpers.js';
+import { OUTINGS } from '../outings/destinations.js';
+import { props } from '../state/props.js';
+import { roomState } from '../state/room-state.js';
+import { session } from '../state/session.js';
+
+export const NAV_CELL_SIZE = 0.2;
+export let navGrid = null;
+
+export const walkableBounds = () =>
+  session.place === 'yard'
+    ? OUTINGS[session.outingKey].b
+    : {
+        x0: -roomState.halfWidth + 0.62,
+        x1: roomState.halfWidth - 0.55,
+        z0: roomState.backZ + 0.62,
+        z1: 2.4,
+      };
+
+export function buildNavGrid() {
+  const b = walkableBounds();
+  const nx = Math.round((b.x1 - b.x0) / NAV_CELL_SIZE) + 1;
+  const nz = Math.round((b.z1 - b.z0) / NAV_CELL_SIZE) + 1;
+  const g = new Uint8Array(nx * nz);
+  const R0 = [];
+  if (session.place === 'yard') {
+    R0.push(...OUTINGS[session.outingKey].obs);
+  } else {
+    for (const it of roomState.items) {
+      if (!it.F.flat) {
+        R0.push([it.o.position.x, it.o.position.z, it.o.rotation.y, it.F.w, it.F.d]);
+      }
+    }
+  }
+  R0.push([props.bowls.position.x - 0.34, props.bowls.position.z, 0, 1.1, 0.3]);
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const x = b.x0 + i * NAV_CELL_SIZE;
+      const z = b.z0 + j * NAV_CELL_SIZE;
+      for (const [a, c, r, w, d] of R0) {
+        const dx = x - a;
+        const dz = z - c;
+        const lx = dx * Math.cos(r) - dz * Math.sin(r);
+        const lz = dx * Math.sin(r) + dz * Math.cos(r);
+        if (Math.abs(lx) < w / 2 + 0.22 && Math.abs(lz) < d / 2 + 0.22) {
+          g[i + j * nx] = 1;
+          break;
+        }
+      }
+    }
+  }
+  navGrid = {
+    b,
+    nx,
+    nz,
+    g,
+  };
+}
+
+export const navCell = (x, z) => [
+  clamp(Math.round((x - navGrid.b.x0) / NAV_CELL_SIZE), 0, navGrid.nx - 1),
+  clamp(Math.round((z - navGrid.b.z0) / NAV_CELL_SIZE), 0, navGrid.nz - 1),
+];
+
+export const blocked = (x, z) => {
+  const [i, j] = navCell(x, z);
+  return !!navGrid.g[i + j * navGrid.nx];
+};
+
+export function freeCell(x, z) {
+  const [i, j] = navCell(x, z);
+  if (!navGrid.g[i + j * navGrid.nx]) {
+    return [clamp(x, navGrid.b.x0, navGrid.b.x1), clamp(z, navGrid.b.z0, navGrid.b.z1)];
+  }
+  let best = null;
+  let bd = 1e9;
+  for (let b = 0; b < navGrid.nz; b++) {
+    for (let a = 0; a < navGrid.nx; a++) {
+      if (!navGrid.g[a + b * navGrid.nx]) {
+        const d = (a - i) ** 2 + (b - j) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = [navGrid.b.x0 + a * NAV_CELL_SIZE, navGrid.b.z0 + b * NAV_CELL_SIZE];
+        }
+      }
+    }
+  }
+  return best || [0, 0.8];
+}
+
+export function hasClearLine(x, z, a, b) {
+  const n = Math.ceil(Math.hypot(a - x, b - z) / 0.1);
+  for (let i = 0; i <= n; i++) {
+    if (blocked(lerp(x, a, i / n), lerp(z, b, i / n))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function findRoute(x, z, a, b) {
+  if (!navGrid) {
+    return [[a, b]];
+  }
+  const s = freeCell(x, z);
+  const e = freeCell(a, b);
+  if (hasClearLine(...s, ...e)) {
+    return blocked(x, z) ? [s, e] : [e];
+  }
+  const N = navGrid.nx * navGrid.nz;
+  const D = new Float32Array(N).fill(1e9);
+  const P = new Int32Array(N).fill(-1);
+  const [si, sj] = navCell(...s);
+  const [ei, ej] = navCell(...e);
+  const S0 = si + sj * navGrid.nx;
+  const E = ei + ej * navGrid.nx;
+  const H0 = [[0, S0]];
+  D[S0] = 0;
+  const hd = (i) => Math.hypot((i % navGrid.nx) - ei, ((i / navGrid.nx) | 0) - ej);
+  while (H0.length) {
+    let m = 0;
+    for (let i = 1; i < H0.length; i++) {
+      if (H0[i][0] < H0[m][0]) {
+        m = i;
+      }
+    }
+    const [, c] = H0[m];
+    H0[m] = H0[H0.length - 1];
+    H0.pop();
+    if (c === E) {
+      break;
+    }
+    const cx = c % navGrid.nx;
+    const cz = (c / navGrid.nx) | 0;
+    for (let dz = -1; dz < 2; dz++) {
+      for (let dx = -1; dx < 2; dx++) {
+        if (!dx && !dz) {
+          continue;
+        }
+        const nx = cx + dx;
+        const nz1 = cz + dz;
+        if (nx < 0 || nz1 < 0 || nx >= navGrid.nx || nz1 >= navGrid.nz) {
+          continue;
+        }
+        const n = nx + nz1 * navGrid.nx;
+        if (
+          navGrid.g[n] ||
+          (dx && dz && (navGrid.g[cx + dx + cz * navGrid.nx] || navGrid.g[cx + (cz + dz) * navGrid.nx]))
+        ) {
+          continue;
+        }
+        const d = D[c] + Math.hypot(dx, dz);
+        if (d < D[n] - 1e-4) {
+          D[n] = d;
+          P[n] = c;
+          H0.push([d + hd(n), n]);
+        }
+      }
+    }
+  }
+  if (P[E] < 0) {
+    return [e];
+  }
+  const pts = [];
+  for (let c = E; c >= 0; c = P[c]) {
+    pts.unshift([
+      navGrid.b.x0 + (c % navGrid.nx) * NAV_CELL_SIZE,
+      navGrid.b.z0 + ((c / navGrid.nx) | 0) * NAV_CELL_SIZE,
+    ]);
+  }
+  pts[pts.length - 1] = e;
+  const out = [];
+  let i = 0;
+  while (i < pts.length - 1) {
+    let j = pts.length - 1;
+    while (j > i + 1 && !hasClearLine(...pts[i], ...pts[j])) {
+      j--;
+    }
+    out.push(pts[j]);
+    i = j;
+  }
+  return out;
+}

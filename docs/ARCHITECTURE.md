@@ -1,0 +1,103 @@
+# How the code is organised
+
+The game is plain JavaScript modules with one library, [three.js](https://threejs.org), kept in `vendor/`. The browser loads `index.html`, which loads `src/main.js`.
+
+## Folders
+
+| Folder             | What lives there                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| `src/app`          | Start-up: `features.js` lists every feature in order, `bootstrap.js` opens the game |
+| `src/config`       | Settings you can safely change: rewards, prices, needs, ages, camera, screen sizes  |
+| `src/core`         | Small helpers with no game knowledge, plus the extension mechanism                  |
+| `src/state`        | Shared, changing values, grouped by topic (`session`, `view`, `closet` and so on)   |
+| `src/engine`       | Renderer, camera, materials, particles and the frame loop                           |
+| `src/pets`         | Bodies, breeds, animation, behavior, personality, care, growth, social scenes       |
+| `src/activities`   | One file per activity, in a folder per place, plus `menus.js`                       |
+| `src/outings`      | The places themselves: scenery and what lives there                                 |
+| `src/house`        | Rooms, furniture, decorating, pathfinding                                           |
+| `src/wardrobe`     | Clothes, hats, shoes and the design studio                                          |
+| `src/games`        | Puzzles and mini games, one file each                                               |
+| `src/creatures`    | Wildlife and farm animals                                                           |
+| `src/audio`        | Voices, music, ambience                                                             |
+| `src/save`         | Saving, slots, backups, save codes                                                  |
+| `src/ui`, `styles` | Panels, buttons and their looks                                                     |
+
+## The four ideas to know
+
+**1. Features set themselves up.** A module exports what it offers. If it has to register something, it also exports `setup()`, and `src/app/features.js` calls those in order. A new feature is a new file plus one line in that list.
+
+**2. Features extend each other, never overwrite.** A function that others may build on is made with `extensible()`:
+
+```js
+updateCritters.extend(
+  (base) =>
+    function (dt) {
+      base(dt);
+      moveMyNewAnimal(dt);
+    },
+);
+```
+
+**3. Shared values live in `src/state`.** Read and write them as `session.selectedPet` or `view.zoom`. Anything only one file needs stays private to that file.
+
+**4. Scenes are scripts.** An activity is a generator function. `yield seconds(1.5)` waits, and `yield untilStill(pet)` waits for a walk to finish. Always put things back in `finally`, because the player can interrupt at any moment.
+
+## How to add things
+
+### An activity
+
+1. Create `src/activities/<place>/my-activity.js`:
+
+   ```js
+   export function* chaseBubbles(pet) {
+     setStatus(pet, 'chasing bubbles');
+     walkTo(pet, 1, 0.5, true);
+     yield untilStill(pet);
+     holdPose(pet, pet.model.cat ? 'crouch' : 'bow');
+     yield seconds(1.2);
+     changeNeed(pet, 'joy', 10);
+     earnCoins(REWARDS.chaseBubbles.coins, 'chaseBubbles', REWARDS.chaseBubbles.cooldownSeconds);
+   }
+   ```
+
+2. Add the reward to `src/config/rewards.js`.
+3. Register it from a `setup()`: `Object.assign(ACTIVITIES, { chaseBubbles })`.
+4. Put it on the menu in `src/activities/menus.js`: `['chaseBubbles', 'Chase bubbles']`.
+
+`npm run test:browser` fails if a menu entry has no matching activity.
+
+### A hat, shoes or clothes
+
+Call `addHat`, `addShoes` or `addItem` in the matching file in `src/wardrobe`: a unique id, the name, the price, the color choices, and a function that builds the model.
+
+### A breed
+
+Add an entry to `src/pets/breeds/more-breeds.js`. Its height goes in `real-heights.js`, its weight in `src/pets/growth/life-stages.js`, and its habits in `src/pets/personality/breed-drives.js`.
+
+### A place
+
+Add an entry to `OUTINGS` (see `src/outings/beach.js` for one that is easy to follow), then its menu in `src/activities/menus.js` and its tappable things in `SPOTS_BY_PLACE`.
+
+## Words used in the code
+
+`pet.data` is what gets saved. Its short field names, like those in `savedGame`, are part of everyone's existing saves. **Do not rename them**, or people lose their pets.
+
+| Name              | Meaning                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `pet.data.pn`     | Personality                                                                                       |
+| `pet.data.per`    | Traits, each from 0 to 1                                                                          |
+| `pet.data.stg`    | Life stage: 0 baby, 1 young, 2 adult, 3 senior                                                    |
+| `pet.data.tru`    | Trust, for shy pets                                                                               |
+| `pet.data.tr`     | Tricks learned                                                                                    |
+| `pet.data.nb`     | Age in months at the next birthday                                                                |
+| `savedGame.bf/bw` | How full the food and water bowls are                                                             |
+| `savedGame.sea`   | Season                                                                                            |
+| `savedGame.gm`    | Puzzle levels                                                                                     |
+| `pet.model`       | The built body: `H` leg height, `L` length, `Rb` body radius, `hs` head size, `cat` true for cats |
+| Catalog entries   | `n` name, `d` description, `p` price, `k` kind                                                    |
+
+## Numbers
+
+Anything you would tune has a name, in `src/config` or next to the code that uses it. Waits, chances and angles say what they are: `seconds(1.2)`, `chance(0.3)`, `HALF_PI`.
+
+Model and scenery files still hold many plain coordinates, because that is what a drawing is. Some behavior and animation code also has plain numbers left over from before the split. `npm run lint` counts those per folder (`tools/magic-number-budget.json`) and fails if a folder gains any, so the count only goes down. After naming some, run `node tools/check-magic-numbers.mjs --update`.
