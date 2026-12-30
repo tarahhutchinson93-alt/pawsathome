@@ -57,6 +57,7 @@ export const defaultHome = (k) => ({
   wc: ROOMS[k].wc,
   floor: ROOMS[k].floor,
   cu: ROOMS[k].cu,
+  ...ROOMS[k].extras,
   it: STARTING_FURNITURE[k].map((a) =>
     k === 'living' ? a.slice() : fitToRoom(a.slice(), PREVIOUS_ROOM_SIZES[0], ROOM_SIZES[0].slice(1)),
   ),

@@ -13,6 +13,7 @@ import { cylinder, group, roundedBox, sphere, torus } from '../engine/shapes.js'
 import { fabric, wood } from '../engine/surface-materials.js';
 import { setScene, showHome } from '../game/scenes.js';
 import { say } from '../game/session.js';
+import { PATIO_CHOICES } from './garden-patio.js';
 import { petsHere } from './travel.js';
 import { buildGarden } from './yard.js';
 import { ROCK_COLORS, rockModel } from '../outings/countryside.js';
@@ -148,6 +149,11 @@ export function gardenDraw() {
   X.replaceChildren(
     sectionHeading('Add something'),
     fr,
+    ...chipRow('Patio', PATIO_CHOICES, y.pat || '', (k) => {
+      pointer.panDistance = 0;
+      y.pat = k;
+      redo();
+    }),
     ...chipRow('Path', YARD_WALLS, y.path || '', (k) => {
       y.path = k;
       redo();

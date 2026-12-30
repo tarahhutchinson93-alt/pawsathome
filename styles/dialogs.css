@@ -355,3 +355,47 @@ body.wide #needs,
   background: var(--sky);
   color: #fff;
 }
+#crP canvas {
+  display: block;
+  width: min(210px, 52vw);
+  margin: 4px auto 6px;
+  border-radius: 20px;
+  border: 7px solid #c98d58;
+}
+#crB {
+  overflow: visible;
+}
+#crB .sw button,
+#crB .chips button {
+  justify-items: center;
+}
+#frM {
+  display: grid;
+  gap: 8px;
+}
+#frM input,
+#frM select {
+  font: inherit;
+  font-size: 16px;
+  min-height: 46px;
+  border-radius: 15px;
+  border: 3px solid var(--line);
+  background: #fff;
+  color: inherit;
+  padding: 0 10px;
+  width: 100%;
+}
+#friends li > div {
+  min-width: 0;
+}
+#friends .quiet,
+#knock .quiet {
+  background: var(--soft);
+  color: var(--ink);
+}
+#knC {
+  display: block;
+  width: min(300px, 100%);
+  margin: 6px auto;
+  border-radius: 20px;
+}

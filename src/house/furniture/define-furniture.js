@@ -10,12 +10,14 @@
  *     button: 'Spin it',               // the first choice in its menu
  *     build: (color) => model,         // facing the viewer
  *     *use(pet, item) { ... },         // what happens
+ *     isForResting: true,              // instead of `use`: pets sit, nap and bounce on it (needs height and seats)
+ *     isFlat: true,                    // a rug: no `use`, and other things can stand on it
  *     animate: (parts, dt, now) => {}, // optional, every frame, with the model's userData
  *   }
  */
 import { FURNITURE } from '../furniture-catalog.js';
 import { ROOM_PICKS } from './room-picks.js';
-import { ACTIONS_BY_ITEM, DEFAULT_ACTION_LABELS } from '../object-actions.js';
+import { ACTIONS_BY_ITEM, DEFAULT_ACTION_LABELS, RESTING_ACTIONS } from '../object-actions.js';
 import { FURNITURE_USES } from '../../pets/behavior/furniture-use.js';
 
 const roomsOf = (key) => FURNITURE[key].rooms ?? [];
@@ -24,22 +26,24 @@ export const suitsRoom = (key, roomKey) =>
   roomsOf(key).includes(roomKey) || (ROOM_PICKS[roomKey] ?? '').split(' ').includes(key);
 
 export function defineFurniture(piece) {
-  const { key, height, seats, actions } = piece;
+  const { key, height, seats, isForResting } = piece;
   FURNITURE[key] = {
     n: piece.name,
     p: piece.price,
     w: piece.width,
     d: piece.depth,
-    use: key,
-    like: [piece.likedBy.dog, piece.likedBy.cat],
     cols: piece.colors,
     mk: piece.build,
     rooms: piece.rooms,
     animate: piece.animate,
+    ...(piece.isFlat
+      ? { flat: true }
+      : { use: isForResting ? 'rest' : key, like: [piece.likedBy.dog, piece.likedBy.cat] }),
     ...(height !== undefined && { h: height }),
     ...(seats && { sp: seats }),
   };
-  FURNITURE_USES[key] = piece.use;
+  if (piece.isFlat) return;
+  if (!isForResting) FURNITURE_USES[key] = piece.use;
   DEFAULT_ACTION_LABELS[key] = piece.button;
-  if (actions) ACTIONS_BY_ITEM[key] = actions;
+  if (isForResting) ACTIONS_BY_ITEM[key] = RESTING_ACTIONS;
 }

@@ -139,7 +139,8 @@ try {
     visitPlace('living');
     await new Promise((resolve) => setTimeout(resolve, 1500));
     const { roomGroup } = await load('engine/renderer');
-    for (const { key } of ROOM_FURNITURE) {
+    for (const { key, isFlat } of ROOM_FURNITURE) {
+      if (isFlat) continue; // rugs are only for lying around on
       for (const pet of pets.filter((candidate) => !candidate.isVisitor)) {
         stopAll();
         roomState.items.forEach((item) => roomGroup.remove(item.o));
@@ -158,6 +159,54 @@ try {
     return ROOM_FURNITURE.length;
   });
   console.log(`furniture: ${furniture} pieces`);
+
+  const made = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [
+      { startActivity },
+      { stepGame },
+      { stopAll },
+      { savedGame },
+      { askAboutPlayDate, sayGoodbye },
+      { playDate },
+      { NEIGHBORS },
+      { friendList },
+    ] = await Promise.all(
+      [
+        'activities/home/base-activities',
+        'engine/game-loop',
+        'scripting/script-runner',
+        'save/game-save',
+        'house/play-dates',
+        'state/play-date',
+        'config/play-dates',
+        'house/friends',
+      ].map(load),
+    );
+    const run = (duration, isDone = () => false) => {
+      for (let elapsed = 0; elapsed < duration && !isDone(); elapsed += 1 / 30) stepGame(1 / 30);
+    };
+    stopAll();
+    startActivity('craft');
+    run(1);
+    document.querySelector('#crG').click();
+    run(90, () => savedGame.crafts.length > 0);
+    stopAll();
+    askAboutPlayDate({ ...NEIGHBORS[0], visits: 0 });
+    document.querySelector('#knY').click();
+    run(20);
+    const hadGuest = Boolean(playDate.guest);
+    sayGoodbye();
+    run(30, () => !playDate.guest);
+    return {
+      crafts: savedGame.crafts.length,
+      hadGuest,
+      guestWentHome: !playDate.guest,
+      friends: friendList().length,
+    };
+  });
+  assert.deepEqual(made, { crafts: 1, hadGuest: true, guestWentHome: true, friends: 1 });
+  console.log('crafts and play dates: fine');
 
   await page.evaluate(async () => {
     const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);

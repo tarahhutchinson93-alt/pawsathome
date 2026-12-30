@@ -50,6 +50,11 @@ import { setup as setupBreedDrives } from '../pets/personality/breed-drives.js';
 import { setup as setupBreedHabits } from '../pets/personality/breed-habits.js';
 import { setup as setupRoomCustomizer } from '../house/room-customizer.js';
 import { setup as setupGardenCustomizer } from '../house/garden-customizer.js';
+import { setup as setupGardenPatio } from '../house/garden-patio.js';
+import { setup as setupCraftPanel } from '../ui/craft-panel.js';
+import { setup as setupMakeCraft } from '../activities/home/make-craft.js';
+import { setup as setupPlayDates } from '../house/play-dates.js';
+import { setup as setupFriendBook } from '../ui/friend-book.js';
 import { setup as setupFineDetails } from '../engine/fine-details.js';
 import { setup as setupRecordedVoices } from '../audio/recorded-voices.js';
 import { setup as setupSoftBody } from '../creatures/soft-body.js';
@@ -160,5 +165,10 @@ export const FEATURES = [
   setupOutingAutonomy,
   setupBeach,
   setupRoomFurniture,
+  setupGardenPatio,
+  setupCraftPanel,
+  setupMakeCraft,
+  setupPlayDates,
+  setupFriendBook,
   setupBootstrap,
 ];

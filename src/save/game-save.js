@@ -53,6 +53,8 @@ export const savedGame = {
   fm: {},
   bowlSpots: {},
   zoo: {},
+  crafts: [],
+  friends: {},
 };
 
 export const isValidSave = (o) =>
@@ -149,7 +151,7 @@ export const loadSave = extensible(function (o) {
     }
   }
   advanceSeasonOffline(Math.min(h0, 2400));
-  for (const k of ['gm', 'zoo']) {
+  for (const k of ['gm', 'zoo', 'friends']) {
     if (!savedGame[k] || typeof savedGame[k] !== 'object') {
       savedGame[k] = {};
     }
@@ -166,7 +168,7 @@ export const loadSave = extensible(function (o) {
     savedGame.homes.living.it.push(['litter', -z[1] + 0.95, 1.55, HALF_PI, 0]);
   }
   savedGame.coins = +savedGame.coins || 0;
-  for (const k of ['designs', 'looks', 'art', 'log']) {
+  for (const k of ['designs', 'looks', 'art', 'log', 'crafts']) {
     if (!Array.isArray(savedGame[k])) {
       savedGame[k] = [];
     }

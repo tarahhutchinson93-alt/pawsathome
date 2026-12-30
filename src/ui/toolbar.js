@@ -42,6 +42,7 @@ import { taps } from '../state/taps.js';
 import { leaveColorEditor, openAdopt } from './adoption.js';
 import { openCloset } from './closet.js';
 import { closeEarn } from './earn-panel.js';
+import { openFriendBook } from './friend-book.js';
 import { createElement } from './hud.js';
 import { ICONS, svgIcon } from './icons.js';
 import { callAll } from './map-screen.js';
@@ -287,6 +288,11 @@ export const drawTray = extensible(function () {
       );
     }
     A.push(createElement('button', 'Adopt a friend', openAdopt));
+  }
+  if (session.menu === 'pals') {
+    const book = createElement('button', 'Friends and play dates', openFriendBook);
+    // right after the name of whoever they are with
+    A.splice(friendOf(session.selectedPet) ? 1 : 0, 0, book);
   }
   if (session.menu === 'explore') {
     if (session.place === 'yard' && session.selectedPet) {

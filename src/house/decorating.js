@@ -268,6 +268,38 @@ export function decorNote(t) {
   );
 }
 
+/** How far apart the spots to try are, and how close to the wall and to the viewer they may be. */
+const PLACING = { step: 0.3, fromWall: 0.15, nearest: 2.4 };
+
+/** Puts an item in the first spot where it fits, starting from the back wall. Returns false if there is none. */
+function moveToFreeSpot(item) {
+  const { step, fromWall, nearest } = PLACING;
+  for (let z = roomState.backZ + item.F.d / 2 + fromWall; z < nearest; z += step)
+    for (let x = 0; x < roomState.halfWidth; x += step)
+      for (const side of [-1, 1]) {
+        item.o.position.x = x * side;
+        item.o.position.z = z;
+        if (!canPlace(item)) return true;
+      }
+  return false;
+}
+
+/** Puts something new in the current room by itself, or in storage when there is no space. */
+export function deliverFurniture(key) {
+  const item = createFurnitureItem([key, 0, 0, 0, 0]);
+  roomState.items.push(item);
+  if (!moveToFreeSpot(item)) {
+    roomState.items.pop();
+    savedGame.store[key] = (savedGame.store[key] || 0) + 1;
+    return false;
+  }
+  roomGroup.add(item.o);
+  currentHome().it.push(item.a);
+  storeItemPosition(item);
+  buildNavGrid();
+  return true;
+}
+
 export function addFurn(k) {
   const F = FURNITURE[k];
   if (F.one && Object.values(savedGame.homes).some((h) => h.it.some((a) => a[0] === k))) {
@@ -289,19 +321,7 @@ export function addFurn(k) {
   const it = createFurnitureItem([k, 0, 0, 0, 0]);
   roomGroup.add(it.o);
   roomState.items.push(it);
-  let ok = false;
-  for (let z = roomState.backZ + F.d / 2 + 0.15; z < 2.4 && !ok; z += 0.3) {
-    for (let x = 0; x < roomState.halfWidth && !ok; x += 0.3) {
-      for (const s of [-1, 1]) {
-        it.o.position.x = x * s;
-        it.o.position.z = z;
-        if (!canPlace(it)) {
-          ok = true;
-          break;
-        }
-      }
-    }
-  }
+  let ok = moveToFreeSpot(it);
   if (F.flat) {
     it.o.position.set(0, 0.02, 0.85);
     ok = true;
@@ -402,8 +422,13 @@ export function furnThumb() {
   scene.fog = fg;
 }
 
+/** Shelves named after a kind of room show what suits it, wherever you are. */
+const ROOM_SHELVES = ['patio', 'living', 'bedroom'];
 const SHELVES = [
   ['room', 'For this room'],
+  ['patio', 'Patio'],
+  ['living', 'Living room'],
+  ['bedroom', 'Bedroom'],
   ['all', 'Everything'],
   ['mine', 'In storage'],
 ];
@@ -411,10 +436,11 @@ const SHELVES = [
 function furnitureShown() {
   const everything = Object.entries(FURNITURE);
   if (decorator.shelf === 'mine') return everything.filter(([key]) => ownedCount(key));
-  if (decorator.shelf === 'room') {
+  if (decorator.shelf === 'room' || ROOM_SHELVES.includes(decorator.shelf)) {
+    const roomKey = decorator.shelf === 'room' ? session.roomKey : decorator.shelf;
     const madeForRooms = ([, piece]) => (piece.rooms ? 1 : 0);
     return everything
-      .filter(([key]) => suitsRoom(key, session.roomKey))
+      .filter(([key]) => suitsRoom(key, roomKey))
       .sort((a, b) => madeForRooms(b) - madeForRooms(a));
   }
   return everything;

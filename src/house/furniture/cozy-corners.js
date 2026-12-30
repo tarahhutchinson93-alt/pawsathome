@@ -16,8 +16,7 @@ import {
   tiltHead,
   walkToFront,
 } from './furniture-kit.js';
-import { RESTING_ACTIONS } from '../object-actions.js';
-import { FURNITURE_USES, climbOn, setStatus } from '../../pets/behavior/furniture-use.js';
+import { climbOn, setStatus } from '../../pets/behavior/furniture-use.js';
 import { angleToCamera } from '../../pets/personality/persona-habits.js';
 import { holdPose } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
@@ -163,7 +162,7 @@ const canopyBed = {
   likedBy: { dog: 9, cat: 9 },
   colors: ['#c9b6e8', '#f3a9bd', '#8fc3d6', '#f6e0a8'],
   button: 'Sleep like royalty',
-  actions: RESTING_ACTIONS,
+  isForResting: true,
   build(color) {
     const post = wood('#fff3e0');
     const quilt = fabric(color);
@@ -190,7 +189,6 @@ const canopyBed = {
       }
     return model;
   },
-  use: (pet, item, quiet, seat) => FURNITURE_USES.rest(pet, item, quiet, seat),
 };
 
 const LOOKS = ['fabulous', 'mysterious', 'ready for the red carpet', 'extremely fluffy', 'like a movie star'];

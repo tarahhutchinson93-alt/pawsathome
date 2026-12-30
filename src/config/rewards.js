@@ -243,5 +243,7 @@ export const REWARDS = {
   flamingoBalance: { cooldownSeconds: 10 },
   cafeShift: { coins: 1, cooldownSeconds: 10 },
   cafeFriend: { coins: 2, cooldownSeconds: 20 },
+  makeCraft: { coins: 3, cooldownSeconds: 30 },
+  playDate: { coins: 6, cooldownSeconds: 60 },
   milkFoamArt: { cooldownSeconds: 10 },
 };

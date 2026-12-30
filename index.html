@@ -240,6 +240,46 @@
         <ul id="choL" class="rows"></ul>
       </div>
     </div>
+    <div id="crafts" class="dlg" role="dialog" aria-modal="true" aria-labelledby="crT" hidden>
+      <div>
+        <header>
+          <h2 id="crT">Make something</h2>
+          <button class="round" id="crX" aria-label="Close"></button>
+        </header>
+        <div id="crP"></div>
+        <button id="crG" class="wideB">Let’s make it</button>
+        <p id="crN" role="status"></p>
+        <div id="crB" class="grid"></div>
+      </div>
+    </div>
+    <div id="friends" class="dlg" role="dialog" aria-modal="true" aria-labelledby="frT" hidden>
+      <div>
+        <header>
+          <h2 id="frT">Friends and play dates</h2>
+          <button class="round" id="frX" aria-label="Close"></button>
+        </header>
+        <p id="frN" role="status"></p>
+        <div id="frH"></div>
+        <h3>Our friends</h3>
+        <ul id="frL"></ul>
+        <h3>Make up a new friend</h3>
+        <div id="frM">
+          <input id="frI" type="text" maxlength="14" placeholder="Their name" aria-label="Friend’s name" />
+          <select id="frB" aria-label="Breed"></select>
+          <button id="frA" class="wideB">Add this friend</button>
+        </div>
+      </div>
+    </div>
+    <div id="knock" class="dlg" role="dialog" aria-modal="true" aria-labelledby="knT" hidden>
+      <div>
+        <header><h2 id="knT">Knock, knock!</h2></header>
+        <canvas id="knC" width="300" height="200" aria-hidden="true"></canvas>
+        <p id="knW"></p>
+        <p id="knM"></p>
+        <button id="knY" class="wideB"></button>
+        <button id="knN" class="wideB quiet">Not today</button>
+      </div>
+    </div>
     <div id="saveD" class="dlg" role="dialog" aria-modal="true" aria-labelledby="svT" hidden>
       <div>
         <header>

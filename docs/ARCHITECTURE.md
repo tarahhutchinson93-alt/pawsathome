@@ -15,6 +15,7 @@ The game is plain JavaScript modules with one library, [three.js](https://threej
 | `src/activities`   | One file per activity, in a folder per place, plus `menus.js`                       |
 | `src/outings`      | The places themselves: scenery and what lives there                                 |
 | `src/house`        | Rooms, furniture, decorating, pathfinding                                           |
+| `src/crafts`       | Paw and nose print designs, and the things they go on                               |
 | `src/wardrobe`     | Clothes, hats, shoes and the design studio                                          |
 | `src/games`        | Puzzles and mini games, one file each                                               |
 | `src/creatures`    | Wildlife and farm animals                                                           |
@@ -73,6 +74,10 @@ Call `addHat`, `addShoes` or `addItem` in the matching file in `src/wardrobe`: a
 ### Furniture
 
 Add an entry to the file for its room in `src/house/furniture/`. One entry holds everything: the name, price and colors, which rooms suggest it, `build` for how it looks, and `use` for what a pet does with it. `define-furniture.js` lists every field, and `furniture-kit.js` has the common steps, such as walking up to it or tapping it with a paw.
+
+### A garden patio, a craft or a neighbor
+
+A patio is a floor plus pieces of furniture: add an entry to `PATIOS` in `src/house/garden-patio.js`. A picture made from paw or nose prints is an entry in `DESIGNS` in `src/crafts/designs.js`, and what it goes on is in `craft-models.js` and `src/config/crafts.js`. How often friends knock, how long they stay and who lives nearby is in `src/config/play-dates.js`.
 
 ### A treat
 

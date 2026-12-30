@@ -9,8 +9,7 @@ import { cylinder, group, roundedBox, sphere } from '../../engine/shapes.js';
 import { fabric, wood } from '../../engine/surface-materials.js';
 import { changeNeed } from '../../game/session.js';
 import { animateOver, enjoy, pointOn, tapWithPaw, tell, tiltHead, walkToFront } from './furniture-kit.js';
-import { RESTING_ACTIONS } from '../object-actions.js';
-import { FURNITURE_USES, mouthAt, setStatus, toyMesh } from '../../pets/behavior/furniture-use.js';
+import { mouthAt, setStatus, toyMesh } from '../../pets/behavior/furniture-use.js';
 import { angleToCamera } from '../../pets/personality/persona-habits.js';
 import { holdPose } from '../../scripting/script-runner.js';
 
@@ -29,7 +28,7 @@ const cornerSofa = {
   likedBy: { dog: 8, cat: 7 },
   colors: ['#7fa8b8', '#e59a7c', '#9cb887', '#b7a3d0'],
   button: 'Lounge',
-  actions: RESTING_ACTIONS,
+  isForResting: true,
   build(color) {
     const cover = fabric(color);
     const cushions = fabric('#fff1dc');
@@ -56,7 +55,6 @@ const cornerSofa = {
     }
     return model;
   },
-  use: (pet, item, quiet, seat) => FURNITURE_USES.rest(pet, item, quiet, seat),
 };
 
 const snackTable = {

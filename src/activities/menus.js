@@ -17,7 +17,13 @@ const TREAT_CUPS = ['cups', 'Treat cups'];
 const ROLL_ABOUT = ['roll', 'Roll about'];
 
 const ACTIVITY_MENUS = {
-  room: [TREAT_CUPS, ['paint', 'Paw painting'], ['piano', 'Floor piano'], COPY_THE_LEADER],
+  room: [
+    ['craft', 'Paw and nose crafts'],
+    TREAT_CUPS,
+    ['paint', 'Paw painting'],
+    ['piano', 'Floor piano'],
+    COPY_THE_LEADER,
+  ],
 
   yard: [
     HIDE_AND_SEEK,

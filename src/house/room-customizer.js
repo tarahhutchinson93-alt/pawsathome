@@ -426,27 +426,20 @@ export const artTextureFor = (k) =>
     }
   }));
 
-export function portrait(id) {
-  const pet = pets.find((q) => q.data.id === id);
-  if (!pet) {
-    return artTextureFor('paw');
-  }
-  const key = id + JSON.stringify(pet.data.wear) + pet.model.st + pet.data.breed;
-  if (portraitCache[id] && portraitCache[id].key === key) {
-    return portraitCache[id].t;
-  }
+/** Takes a picture of a pet from its saved details. Returns a texture; its `image` is a canvas. */
+export function photograph(data) {
   try {
     const n = 256;
     const rt = new THREE.WebGLRenderTarget(n, n);
     const sc2 = new THREE.Scene();
     const other = new Pet({
-      ...pet.data,
-      name: pet.data.name,
+      ...data,
+      name: data.name,
     });
     const c = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
     sc2.background = color(
       ['#cfe3ee', '#f9d5d3', '#d3e8d2', '#f3dfb0', '#dcd3ee'][
-        (pet.data.name.length + pet.data.name.charCodeAt(0)) % 5
+        (data.name.length + data.name.charCodeAt(0)) % 5
       ],
     );
     sc2.environment = scene.environment;
@@ -486,18 +479,26 @@ export function portrait(id) {
       }
       x.putImageData(im, 0, 0);
     });
-    if (portraitCache[id]) {
-      portraitCache[id].t.dispose();
-    }
-    portraitCache[id] = {
-      key,
-      t,
-    };
     return t;
   } catch (e) {
     graphics.renderer.setRenderTarget(null);
     return artTextureFor('paw');
   }
+}
+
+export function portrait(id) {
+  const pet = pets.find((q) => q.data.id === id);
+  if (!pet) {
+    return artTextureFor('paw');
+  }
+  const key = id + JSON.stringify(pet.data.wear) + pet.model.st + pet.data.breed;
+  if (portraitCache[id] && portraitCache[id].key === key) {
+    return portraitCache[id].t;
+  }
+  portraitCache[id]?.t.dispose();
+  const t = photograph(pet.data);
+  portraitCache[id] = { key, t };
+  return t;
 }
 
 export function wallArt(h, liv) {
@@ -989,6 +990,15 @@ export function itemMore(it) {
 
 /** Runs once at start-up, in the order listed in app/features.js. */
 const moreRooms = {
+  patio: {
+    n: 'Patio',
+    p: 90,
+    wall: 'lattice',
+    wc: '#a9cfc2',
+    floor: 'white',
+    cu: '#fff1dc',
+    extras: { wn: 'wide', cs: 'bare', li: 'white', hg: 'baskets', bm: 'white', ft: '#e6c39a' },
+  },
   den: {
     n: 'Reading den',
     p: 120,
@@ -1010,6 +1020,13 @@ const moreRooms = {
 export function setup() {
   Object.assign(ROOMS, moreRooms);
   Object.assign(STARTING_FURNITURE, {
+    patio: [
+      ['rattansofa', -2.9, -1.6, 0.16, 1],
+      ['parasoltable', 2.7, -1.35, 0, 1],
+      ['planters', 0.1, -2.15, 0, 0],
+      ['lanterns', -4.6, -1.6, 0.4, 0],
+      ['outdoorrug', 0, 0.75, 0, 0],
+    ],
     den: [
       ['chair', -2.9, -1.7, 0.3, 1],
       ['shelf', 3, -2.25, 0, 2],
