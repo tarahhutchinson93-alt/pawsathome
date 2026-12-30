@@ -1,9 +1,12 @@
 /** Registers every newer piece of furniture. Add a file per theme and list it here. */
 import { BEDROOM_FURNITURE } from './bedroom.js';
+import { COZY_FURNITURE } from './cozy-corners.js';
 import { defineFurniture } from './define-furniture.js';
+import { KITCHEN_AND_CAFE_EXTRAS } from './kitchen-and-cafe-extras.js';
 import { KITCHEN_FURNITURE } from './kitchen.js';
 import { LIVING_ROOM_FURNITURE } from './living-room.js';
 import { PET_CAFE_FURNITURE } from './pet-cafe.js';
+import { PLAYFUL_FURNITURE } from './playful-pieces.js';
 import { PLAYROOM_FURNITURE } from './playroom.js';
 import { READING_DEN_FURNITURE } from './reading-den.js';
 import { SUNROOM_FURNITURE } from './sunroom.js';
@@ -19,6 +22,9 @@ export const ROOM_FURNITURE = [
   ...SUNROOM_FURNITURE,
   ...READING_DEN_FURNITURE,
   ...PET_CAFE_FURNITURE,
+  ...COZY_FURNITURE,
+  ...PLAYFUL_FURNITURE,
+  ...KITCHEN_AND_CAFE_EXTRAS,
 ];
 
 export function setup() {

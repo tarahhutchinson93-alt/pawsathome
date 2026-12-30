@@ -613,6 +613,10 @@ export const TUNES = {
   },
 };
 
+/** Places without a tune of their own borrow one. */
+const BORROWED_TUNES = { park: 'yard', zoo: 'farm', bistro: 'cozy' };
+const tuneForOuting = (key) => (TUNES[key] ? key : (BORROWED_TUNES[key] ?? 'woods'));
+
 export const tuneNow = () =>
   session.openGame && session.openGame !== 'list'
     ? 'game'
@@ -621,11 +625,7 @@ export const tuneNow = () =>
         ? 'cozy'
         : 'night'
       : session.place === 'yard'
-        ? TUNES[session.outingKey]
-          ? session.outingKey
-          : session.outingKey === 'park'
-            ? 'yard'
-            : 'woods'
+        ? tuneForOuting(session.outingKey)
         : songNumber % 2
           ? 'cozy'
           : 'home';

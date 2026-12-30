@@ -225,6 +225,9 @@ export function gardenWind() {
   }
 }
 
+/** How far grass grows to each side, unless the place says otherwise. */
+const GRASS_REACH = 9.5;
+
 export function plantGrass(g, into, n = 5200) {
   if (season.isWinter) {
     n = (n * 0.12) | 0;
@@ -270,14 +273,12 @@ export function plantGrass(g, into, n = 5200) {
   const e = vec3(0, 1, 0);
   const O = OUTINGS[session.outingKey];
   const OB = O.obs || [];
+  const grassReach = O.grassReach ?? GRASS_REACH;
   let i = 0;
   let tr = 0;
   while (i < n && tr++ < n * 4) {
     const f = chance(0.62);
-    const x =
-      session.outingKey === 'farm' || session.outingKey === 'park'
-        ? randomBetween(12.5, -12.5)
-        : randomBetween(9.5, -9.5);
+    const x = randomBetween(grassReach, -grassReach);
     const z = f
       ? randomBetween(-2.3, session.outingKey === 'yard' || session.outingKey == null ? -3.75 : -8.5)
       : randomBetween(4.4, -2.6);
@@ -299,6 +300,7 @@ export function plantGrass(g, into, n = 5200) {
     ) {
       continue;
     }
+    if (O.isBare?.(x, z)) continue;
     if (O && O.br && O.br.some((q) => Math.hypot(x - q[0], z - q[1]) < 0.6)) {
       continue;
     }

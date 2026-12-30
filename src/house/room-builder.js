@@ -18,6 +18,7 @@ import {
   applyRoomMood,
   beams,
   garland,
+  hangingDecorations,
   hasValidSize,
   wallArt,
   windowCurtains,
@@ -504,6 +505,7 @@ export function buildRoom() {
   }
   garland(h);
   beams(h);
+  hangingDecorations(h);
   settle();
   updateRoomLights();
   buildNavGrid();

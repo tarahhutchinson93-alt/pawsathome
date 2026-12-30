@@ -1,6 +1,6 @@
 # Paws at home
 
-A cozy 3D dog and cat game you play in your browser, free. Adopt pets, care for them, dress them up, decorate, and take them to the beach, the park, the woods, the mountains and a farm.
+A cozy 3D dog and cat game you play in your browser, free. Adopt pets, care for them, dress them up, decorate, and take them to the beach, the park, the woods, the mountains, a farm, a café and a zoo.
 
 **Play:** https://tarahhutchinson93-alt.github.io/pawsathome/
 

@@ -21,6 +21,7 @@ import { setScene } from '../game/scenes.js';
 import { pets } from '../game/session.js';
 import { canPlace, decorNote, drawDecor, recolorItem } from './decorating.js';
 import { FURNITURE } from './furniture-catalog.js';
+import { EXTRA_GARLANDS, EXTRA_WALL_ART, EXTRA_WINDOW_VIEWS, HANGING_STYLES } from './more-room-styles.js';
 import { skyView } from './room-builder.js';
 import {
   FLOORS,
@@ -85,6 +86,10 @@ export function windowViewTexture(k) {
   return (
     viewTextures[k] ||
     (viewTextures[k] = canvasTexture(512, 384, (c, w, h) => {
+      if (EXTRA_WINDOW_VIEWS[k]) {
+        EXTRA_WINDOW_VIEWS[k].draw(c, w, h, IS_NIGHT);
+        return;
+      }
       const g = c.createLinearGradient(0, 0, 0, h);
       const nt = IS_NIGHT || k === 'space';
       const [a, b] = nt
@@ -308,6 +313,10 @@ export const portraitCache = {};
 export const artTextureFor = (k) =>
   roomTextures['art' + k] ||
   (roomTextures['art' + k] = canvasTexture(256, 256, (c) => {
+    if (EXTRA_WALL_ART[k]) {
+      EXTRA_WALL_ART[k].draw(c);
+      return;
+    }
     const F = (q) => {
       c.fillStyle = q;
     };
@@ -579,7 +588,12 @@ export function garland(h) {
       break;
     }
     let b;
-    if (k === 'flag') {
+    if (EXTRA_GARLANDS[k]) {
+      b = EXTRA_GARLANDS[k].build(i);
+      if (!b) {
+        continue;
+      }
+    } else if (k === 'flag') {
       const s = new THREE.Shape();
       s.moveTo(-0.15, 0);
       s.lineTo(0.15, 0);
@@ -639,6 +653,27 @@ export function beams(h) {
   }
   roomGroup.add(roundedBox(roomState.halfWidth * 2, 0.2, 0.18, 0.03, m, 0, 4.46, roomState.backZ + 0.14));
 }
+const CEILING_HEIGHT = 4.75;
+const HANGING_DEPTH = 1.35;
+
+/** Things that hang from the ceiling on a thread. */
+export function hangingDecorations(home) {
+  const style = HANGING_STYLES[home.hg];
+  if (!style) {
+    return;
+  }
+  const thread = matte('#cbbba6');
+  for (const { x, drop, model } of style.build()) {
+    model.position.set(x * roomState.halfWidth, CEILING_HEIGHT - drop, roomState.backZ + HANGING_DEPTH);
+    model.traverse((part) => {
+      part.castShadow = false;
+    });
+    roomGroup.add(
+      model,
+      cylinder(0.006, 0.006, drop, thread, model.position.x, CEILING_HEIGHT - drop / 2, model.position.z, 5),
+    );
+  }
+}
 /* the light in the room */
 
 export /* the light in the room */
@@ -682,6 +717,9 @@ export function applyRoomMood() {
     sunLight.intensity = defaultLightLevels[4];
   }
 }
+
+/** Turns a table of styles into the [key, label] pairs that `chipRow` shows. */
+const namedOptions = (styles) => Object.entries(styles).map(([key, { name }]) => [key, name]);
 
 export /* the extra tabs */
 function decorMore(h, A, redo, sw) {
@@ -769,7 +807,7 @@ function decorMore(h, A, redo, sw) {
         h.wn = k;
         redo();
       }),
-      ...chipRow('View outside', WINDOW_VIEWS, h.wv || '', (k) => {
+      ...chipRow('View outside', [...WINDOW_VIEWS, ...namedOptions(EXTRA_WINDOW_VIEWS)], h.wv || '', (k) => {
         h.wv = k;
         redo();
       }),
@@ -828,6 +866,7 @@ function decorMore(h, A, redo, sw) {
     const cur = h.ar || DEFAULT_ART[liv ? 0 : 1];
     const L = [
       ...WALL_ART.slice(0, -1),
+      ...namedOptions(EXTRA_WALL_ART),
       ...ownPets()
         .slice(0, 6)
         .map((p) => ['pet:' + p.data.id, p.data.name + '’s portrait']),
@@ -845,10 +884,24 @@ function decorMore(h, A, redo, sw) {
           redo();
         },
       ),
-      ...chipRow('Along the ceiling', LIGHT_MOODS, h.li || '', (k) => {
-        h.li = k;
-        redo();
-      }),
+      ...chipRow(
+        'Along the ceiling',
+        [...LIGHT_MOODS.slice(0, -1), ...namedOptions(EXTRA_GARLANDS), LIGHT_MOODS.at(-1)],
+        h.li || '',
+        (k) => {
+          h.li = k;
+          redo();
+        },
+      ),
+      ...chipRow(
+        'Hanging from above',
+        [['', 'Nothing'], ...namedOptions(HANGING_STYLES)],
+        h.hg || '',
+        (k) => {
+          h.hg = k;
+          redo();
+        },
+      ),
       ...chipRow(
         'Ceiling beams',
         [

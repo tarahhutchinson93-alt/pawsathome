@@ -606,6 +606,7 @@ function extendTapWorld(base) {
 export function setup() {
   Object.assign(OUTINGS.farm, {
     d: 'A big farm with a chore list, fuzzy animals, an orchard and a duck pond',
+    grassReach: 12.5,
     b: {
       x0: -10.9,
       x1: 10.9,

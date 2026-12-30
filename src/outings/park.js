@@ -535,6 +535,7 @@ export function setup() {
   Object.assign(OUTINGS.park, {
     d: 'A big park with an agility line, a splash pad, a digging pit and a gang of regulars',
     hi: 'The dog park! The regulars have spotted you.',
+    grassReach: 12.5,
     b: {
       x0: -11.2,
       x1: 11.2,

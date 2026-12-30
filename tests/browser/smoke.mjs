@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startServer } from '../../tools/serve.mjs';
 
-const PLACES = ['living', 'yard', 'park', 'beach', 'woods', 'hike', 'farm'];
+const PLACES = ['living', 'yard', 'park', 'beach', 'woods', 'hike', 'farm', 'zoo', 'bistro'];
 const SECONDS_PER_ACTIVITY = 6;
 const BOOT_TIMEOUT_MS = 120_000;
 
@@ -55,6 +55,16 @@ try {
   }, SAVE);
   await page.goto(`http://localhost:${server.address().port}/`);
   await waitForGame();
+
+  // different regulars visit each day, so check them all rather than only today's
+  const strangers = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [{ BREEDS }, { CAFE_REGULARS }, { REGULARS }] = await Promise.all(
+      ['pets/breeds/base-breeds', 'config/cafe', 'outings/destinations'].map(load),
+    );
+    return [...CAFE_REGULARS, ...REGULARS].filter((guest) => !BREEDS[guest.breed]).map((guest) => guest.name);
+  });
+  assert.deepEqual(strangers, [], 'every regular has a real breed');
 
   for (const place of PLACES) {
     const played = await page.evaluate(

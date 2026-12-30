@@ -54,6 +54,8 @@ export const AUTONOMOUS_ACTIVITIES = {
   hike: ['falls', 'marm'],
   farm: ['cowm'],
   yard: ['house'],
+  zoo: ['zcapybara'],
+  bistro: ['cballs', 'cnap'],
 };
 
 export function useNearbySpot(pet) {

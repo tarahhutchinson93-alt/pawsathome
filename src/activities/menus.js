@@ -108,6 +108,38 @@ const ACTIVITY_MENUS = {
     ['hay', 'Climb the hay'],
     ['roll', 'Roll in the grass'],
   ],
+
+  zoo: [
+    ['ztrain', 'Ride the zoo train'],
+    ['zstamps', 'Zoo passport'],
+    ['zgiraffe', 'Feed a giraffe'],
+    ['zelephant', 'Elephant shower'],
+    ['zlion', 'Roaring lesson'],
+    ['zcarousel', 'Carousel'],
+    ['zmeerkat', 'Meerkat lookout'],
+    ['zpenguin', 'Penguin parade'],
+    ['zpanda', 'Copy the red panda'],
+    ['zflamingo', 'One-leg contest'],
+    ['zcapybara', 'Capybara soak'],
+    ['zsnack', 'Snack cart'],
+    ...FAMILY_ACTIVITIES,
+    ROLL_ABOUT,
+  ],
+
+  bistro: [
+    ['corder', 'Order something'],
+    ['cfriend', 'Make a new friend'],
+    ['cshake', 'Share a milkshake'],
+    ['cshift', 'Help behind the counter'],
+    ['cparty', 'Cakes for the table'],
+    ['cdance', 'Jukebox dance'],
+    ['cfoam', 'Milk foam art'],
+    ['cballs', 'Ball pit'],
+    ['cshelf', 'Climb the cat shelves'],
+    ['cnap', 'Nap in the cushions'],
+    ['cwall', 'Wall of friends'],
+    COPY_THE_LEADER,
+  ],
 };
 
 /** The same activity goes by another name when there is snow on the ground. */

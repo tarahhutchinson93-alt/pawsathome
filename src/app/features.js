@@ -72,6 +72,11 @@ import { setup as setupOverview } from '../input/overview.js';
 import { setup as setupShareButton } from '../ui/share-button.js';
 import { setup as setupOutingAutonomy } from '../pets/behavior/outing-autonomy.js';
 import { setup as setupBeach } from '../outings/beach.js';
+import { setup as setupMoreRoomStyles } from '../house/more-room-styles.js';
+import { setup as setupZoo } from '../outings/zoo/index.js';
+import { setup as setupZooActivities } from '../activities/zoo/index.js';
+import { setup as setupBistro } from '../outings/cafe/index.js';
+import { setup as setupBistroActivities } from '../activities/cafe/index.js';
 import { setup as setupBootstrap } from './bootstrap.js';
 
 /** Every feature that registers something at start-up. Order matters: later features may extend earlier ones. */
@@ -147,6 +152,11 @@ export const FEATURES = [
   setupHeadSmoothing,
   setupOverview,
   setupShareButton,
+  setupMoreRoomStyles,
+  setupZoo,
+  setupZooActivities,
+  setupBistro,
+  setupBistroActivities,
   setupOutingAutonomy,
   setupBeach,
   setupRoomFurniture,

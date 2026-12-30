@@ -52,6 +52,7 @@ export const savedGame = {
   yd: {},
   fm: {},
   bowlSpots: {},
+  zoo: {},
 };
 
 export const isValidSave = (o) =>
@@ -148,7 +149,7 @@ export const loadSave = extensible(function (o) {
     }
   }
   advanceSeasonOffline(Math.min(h0, 2400));
-  for (const k of ['gm']) {
+  for (const k of ['gm', 'zoo']) {
     if (!savedGame[k] || typeof savedGame[k] !== 'object') {
       savedGame[k] = {};
     }

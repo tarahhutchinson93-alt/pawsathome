@@ -82,9 +82,21 @@ Add a line to `src/config/treats.js`.
 
 Add an entry to `src/pets/breeds/more-breeds.js`. Its height goes in `real-heights.js`, its weight in `src/pets/growth/life-stages.js`, and its habits in `src/pets/personality/breed-drives.js`.
 
+### A wallpaper, floor, window view, picture, garland or hanging decoration
+
+Add an entry to the matching list in `src/house/more-room-styles.js`. It shows up in the decorating panel by itself.
+
+### Something on the café menu, or a café regular
+
+Add a line to `CAFE_MENU` or `CAFE_REGULARS` in `src/config/cafe.js`.
+
+### A zoo exhibit
+
+Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
+
 ### A place
 
-Add an entry to `OUTINGS` (see `src/outings/beach.js` for one that is easy to follow), then its menu in `src/activities/menus.js` and its tappable things in `SPOTS_BY_PLACE`.
+Add an entry to `OUTINGS` (see `src/outings/cafe/index.js` for one that is easy to follow), then its menu in `src/activities/menus.js` and its tappable things in `SPOTS_BY_PLACE`.
 
 ## Words used in the code
 

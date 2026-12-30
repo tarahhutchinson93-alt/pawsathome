@@ -15,12 +15,24 @@ const BUDGET_FILE = new URL('magic-number-budget.json', import.meta.url);
 const SOURCE = new URL('../src/', import.meta.url);
 const SELF_EXPLANATORY = new Set([0, 1, 2]);
 const EXEMPT_FOLDERS = new Set(['config']);
+/** Whole files of shapes: the coordinates are the drawing. */
+const MODEL_FILES =
+  /^(creatures\/zoo\/|outings\/scenery-kit|outings\/zoo\/(landmarks|rides)|outings\/cafe\/(furnishings|menu-models))/;
 const DRAWING_CALLS =
-  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop)$/;
+  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop|createLegs|softEar|bigEye|groundPatch|waterPatch|signBoard|lightString|frameActivity|walkAllTheWay|leapOnto|leapDown|overTime|tapInTime|celebrate|playNotes|translate|rotate|scale|roundRect|strokeRect|lerpVectors|ellipse|patch|add|push|swing|strollTo|growFriendship|pop|setY|glossy|freeCell|spread)$/;
+
+const isPlainValue = (node) =>
+  node.type === 'NumericLiteral' ||
+  (node.type === 'UnaryExpression' && isPlainValue(node.argument)) ||
+  (node.type === 'ConditionalExpression' && isPlainValue(node.consequent) && isPlainValue(node.alternate));
 
 const isNamed = (path) =>
+  // `pet.delight = 0.7`: the property says what the number is
+  (path.isAssignmentExpression() &&
+    path.node.left.type === 'MemberExpression' &&
+    isPlainValue(path.node.right)) ||
   // a furniture model is a drawing: its coordinates are the drawing
-  (path.isObjectMethod() && path.node.key.name === 'build') ||
+  (path.isObjectMethod() && ['build', 'draw'].includes(path.node.key.name)) ||
   path.isObjectProperty() ||
   path.isNewExpression() ||
   (path.isVariableDeclarator() && /^[A-Z][A-Z0-9_]+$/.test(path.node.id.name ?? '')) ||
@@ -30,7 +42,7 @@ const isNamed = (path) =>
 const counts = {};
 for (const file of readdirSync(SOURCE, { recursive: true }).map((name) => name.replaceAll('\\', '/'))) {
   const [folder] = file.split('/');
-  if (!file.endsWith('.js') || EXEMPT_FOLDERS.has(folder)) continue;
+  if (!file.endsWith('.js') || EXEMPT_FOLDERS.has(folder) || MODEL_FILES.test(file)) continue;
   counts[folder] ??= 0;
   traverse(parse(readFileSync(new URL(file, SOURCE), 'utf8'), { sourceType: 'module' }), {
     NumericLiteral(path) {

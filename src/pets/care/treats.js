@@ -65,6 +65,9 @@ const SHAPES = {
   },
 };
 
+/** A small model of a treat, from its `shape` and `color`. */
+export const treatModel = ({ shape, color }) => SHAPES[shape](matte(color));
+
 const speciesOf = (pet) => (pet.model.cat ? 'cat' : 'dog');
 
 export const treatsFor = (pet) =>
@@ -169,7 +172,7 @@ function* enjoyTreat(pet, treat, mesh) {
 
 function startTreat(pet, treat) {
   stopPetScript(pet);
-  const mesh = SHAPES[treat.shape](matte(treat.color));
+  const mesh = treatModel(treat);
   recentTreats(pet).push(clock.now);
   playScript([pet], enjoyTreat(pet, treat, mesh), () => {
     scene.remove(mesh);

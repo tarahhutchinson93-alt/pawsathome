@@ -80,6 +80,8 @@ export const CAMERA = {
   outings: {
     hike: { raise: 0.5, heightRatio: 0.62 },
     farm: { raise: 0.22, heightRatio: 0.86 },
+    zoo: { raise: 0.45, heightRatio: 0.74 },
+    bistro: { raise: 0.25, heightRatio: 0.85 },
   },
   narrowDistance: 1.22,
 };

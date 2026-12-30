@@ -2,6 +2,7 @@
  * The pet card: age, nature, friends and diary
  */
 import { sound } from '../audio/sound-effects.js';
+import { CAFE_REGULARS } from '../config/cafe.js';
 import { byId, clamp } from '../core/helpers.js';
 import { FURNITURE } from '../house/furniture-catalog.js';
 import { currentPlaceKey, ownPets, placeName } from '../house/travel.js';
@@ -65,10 +66,9 @@ export function openCard(p = session.selectedPet) {
     ...ownPets()
       .filter((q) => q !== p)
       .map((q) => [bondLevel(p, q), q.data.name]),
-    ...REGULARS.filter((g) => savedGame.bond[[d.id, g.id].sort().join('+')] >= 1).map((g) => [
-      Math.min(5, (savedGame.bond[[d.id, g.id].sort().join('+')] / 3) | 0),
-      g.name,
-    ]),
+    ...[...REGULARS, ...CAFE_REGULARS]
+      .filter((g) => savedGame.bond[[d.id, g.id].sort().join('+')] >= 1)
+      .map((g) => [Math.min(5, (savedGame.bond[[d.id, g.id].sort().join('+')] / 3) | 0), g.name]),
   ].sort((a, b) => b[0] - a[0]);
   const bond = fr.length
     ? fr
