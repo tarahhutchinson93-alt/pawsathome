@@ -2,7 +2,16 @@
  * Real voices every bark and meow is a real animal. Each breed has its own set, and each pet keeps its own favorite bark and its own pitch
  */
 import { VOICE_CLIPS, VOICE_CREDITS } from './recordings.js';
-import { CAT_VOICES, DOG_VOICES, buildAudioGraph, isAudioOn, scaleVoice, speak, synthesizeVoice, voiceMood } from './voices.js';
+import {
+  CAT_VOICES,
+  DOG_VOICES,
+  buildAudioGraph,
+  isAudioOn,
+  scaleVoice,
+  speak,
+  synthesizeVoice,
+  voiceMood,
+} from './voices.js';
 import { byId, clamp, lerp, randomBetween } from '../core/helpers.js';
 import { chance } from '../core/units.js';
 import { animalSpeak } from '../creatures/animal-behavior.js';

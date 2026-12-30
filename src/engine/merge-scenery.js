@@ -4,7 +4,6 @@
  */
 import * as THREE from 'three';
 
-
 const BLACK = 0;
 const CORNERS = 3;
 /** Where a matrix keeps its x position. */

@@ -11,7 +11,15 @@ import { fabric } from '../../engine/surface-materials.js';
 import { petsHere } from '../../house/travel.js';
 import { SPOTS_BY_PLACE, startsActivity, startsSpotAction } from '../../input/tap-targets.js';
 import { fence } from '../countryside.js';
-import { OUTINGS, REGULARS, groundDisc, inviteGuests, leafTree, speckledTexture, updateCritters } from '../destinations.js';
+import {
+  OUTINGS,
+  REGULARS,
+  groundDisc,
+  inviteGuests,
+  leafTree,
+  speckledTexture,
+  updateCritters,
+} from '../destinations.js';
 import { inviteRegulars } from '../invite-regulars.js';
 import { groundPatch, pavingTexture } from '../scenery-kit.js';
 import { CAROUSEL, buildCarousel, updateCarousel } from './carousel.js';

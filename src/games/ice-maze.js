@@ -1,7 +1,14 @@
 import { sound } from '../audio/sound-effects.js';
 import { clamp, lerp } from '../core/helpers.js';
 import { GRID_DIRECTIONS, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
-import { bindSteering, buttonBar, createIceMaze, hintButton, iceMovesFrom, slideOnIce } from './brain-teasers.js';
+import {
+  bindSteering,
+  buttonBar,
+  createIceMaze,
+  hintButton,
+  iceMovesFrom,
+  slideOnIce,
+} from './brain-teasers.js';
 import { puzzle } from '../state/puzzle.js';
 import { session } from '../state/session.js';
 import { createElement } from '../ui/hud.js';

@@ -6,7 +6,18 @@ import { byId } from '../core/helpers.js';
 import { toast } from '../game/daily-goals.js';
 import { beginGame } from '../game/scenes.js';
 import { isValidSave, saveGame, savedGame } from './game-save.js';
-import { cloneSave, cloudSave, lastPlayedAt, readLocal, saveSummary, setSaveStatus, switchToSave, syncSaves, timeAgo, writeLocal } from './save-sync.js';
+import {
+  cloneSave,
+  cloudSave,
+  lastPlayedAt,
+  readLocal,
+  saveSummary,
+  setSaveStatus,
+  switchToSave,
+  syncSaves,
+  timeAgo,
+  writeLocal,
+} from './save-sync.js';
 import { openAdopt } from '../ui/adoption.js';
 import { createElement } from '../ui/hud.js';
 import { ICONS, svgIcon } from '../ui/icons.js';

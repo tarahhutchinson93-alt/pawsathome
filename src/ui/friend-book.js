@@ -3,7 +3,14 @@ import { sound } from '../audio/sound-effects.js';
 import { PLAY_DATES } from '../config/play-dates.js';
 import { byId } from '../core/helpers.js';
 import { say } from '../game/session.js';
-import { addFriend, closestBond, friendList, hasRoomForFriends, isFriend, removeFriend } from '../house/friends.js';
+import {
+  addFriend,
+  closestBond,
+  friendList,
+  hasRoomForFriends,
+  isFriend,
+  removeFriend,
+} from '../house/friends.js';
 import { canHaveCompany, sayGoodbye, welcome } from '../house/play-dates.js';
 import { petsHere } from '../house/travel.js';
 import { BREEDS } from '../pets/breeds/base-breeds.js';

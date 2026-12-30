@@ -4,7 +4,14 @@
 import { sound } from '../audio/sound-effects.js';
 import { BOWLS } from '../config/bowls.js';
 import { pets, say } from '../game/session.js';
-import { BOWL_KINDS, bowlPosition, bowlProblem, hideBowlMarker, rememberBowl, showBowlMarker } from '../house/bowls.js';
+import {
+  BOWL_KINDS,
+  bowlPosition,
+  bowlProblem,
+  hideBowlMarker,
+  rememberBowl,
+  showBowlMarker,
+} from '../house/bowls.js';
 import { groundPoint } from './pointer-input.js';
 import { pickBowl, pickItemAt } from './tap-targets.js';
 import { session } from '../state/session.js';

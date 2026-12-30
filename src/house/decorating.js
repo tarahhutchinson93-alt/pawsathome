@@ -15,7 +15,14 @@ import { FURNITURE } from './furniture-catalog.js';
 import { suitsRoom } from './furniture/define-furniture.js';
 import { openGarden } from './garden-customizer.js';
 import { buildNavGrid, freeCell } from './pathfinding.js';
-import { buildRoom, createFurnitureItem, currentHome, fitToRoom, flatten, updateRoomLights } from './room-builder.js';
+import {
+  buildRoom,
+  createFurnitureItem,
+  currentHome,
+  fitToRoom,
+  flatten,
+  updateRoomLights,
+} from './room-builder.js';
 import { decorMore, itemMore } from './room-customizer.js';
 import { FLOORS, ROOMS, ROOM_SIZES, WALLPAPERS, WALL_COLORS } from './room-styles.js';
 import { isTrip, petsHere, visitPlace } from './travel.js';

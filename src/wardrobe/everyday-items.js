@@ -5,7 +5,16 @@ import * as THREE from 'three';
 import { color, vec3 } from '../core/helpers.js';
 import { HALF_PI, TAU } from '../core/units.js';
 import { matte } from '../engine/materials.js';
-import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
+import {
+  cylinder,
+  extrude,
+  group,
+  heartShape,
+  roundedBox,
+  sphere,
+  starShape,
+  torus,
+} from '../engine/shapes.js';
 import { fabric, wood } from '../engine/surface-materials.js';
 import { ITEMS_BY_ID, backSeat, clothLayer, neckwear } from './base-items.js';
 import { addItem, glossy } from './party-items.js';

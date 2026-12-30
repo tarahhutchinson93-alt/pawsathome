@@ -14,8 +14,27 @@ import { fabric, wood } from '../engine/surface-materials.js';
 import { canPlace, storeItemPosition } from './decorating.js';
 import { FURNITURE } from './furniture-catalog.js';
 import { buildNavGrid } from './pathfinding.js';
-import { applyRoomMood, beams, garland, hangingDecorations, hasValidSize, wallArt, windowCurtains, windowFrame, windowPane, windowSpots } from './room-customizer.js';
-import { PREVIOUS_ROOM_SIZES, ROOMS, ROOM_SIZES, STARTING_FURNITURE, floorTexture, roomTextures, wallTexture } from './room-styles.js';
+import {
+  applyRoomMood,
+  beams,
+  garland,
+  hangingDecorations,
+  hasValidSize,
+  wallArt,
+  windowCurtains,
+  windowFrame,
+  windowPane,
+  windowSpots,
+} from './room-customizer.js';
+import {
+  PREVIOUS_ROOM_SIZES,
+  ROOMS,
+  ROOM_SIZES,
+  STARTING_FURNITURE,
+  floorTexture,
+  roomTextures,
+  wallTexture,
+} from './room-styles.js';
 import { wardrobeModel } from './yard.js';
 import { isHexColor } from '../pets/body/body-builder.js';
 import { getBlobShadowTexture } from '../pets/pet.js';

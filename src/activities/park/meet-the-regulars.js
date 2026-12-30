@@ -10,7 +10,14 @@ import { changeNeed, say } from '../../game/session.js';
 import { freeCell } from '../../house/pathfinding.js';
 import { angleTo, toyMesh } from '../../pets/behavior/furniture-use.js';
 import { directionTo } from '../../pets/social/meetings.js';
-import { changeBond, cuddleUp, distanceBetween, gatherCrew, playBowTo, releaseCrew } from '../../pets/social/park-regulars.js';
+import {
+  changeBond,
+  cuddleUp,
+  distanceBetween,
+  gatherCrew,
+  playBowTo,
+  releaseCrew,
+} from '../../pets/social/park-regulars.js';
 import { bondKey, midpoint, noseReach } from '../../pets/social/together.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';

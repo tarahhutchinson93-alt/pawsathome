@@ -6,7 +6,15 @@ import { extensible } from '../core/extensible.js';
 import { byId, color, randomBetween, vec3 } from '../core/helpers.js';
 import { HALF_PI } from '../core/units.js';
 import { matte } from '../engine/materials.js';
-import { IS_NIGHT, canvasTexture, hemisphereLight, placeAt, roomGroup, scene, sunLight } from '../engine/renderer.js';
+import {
+  IS_NIGHT,
+  canvasTexture,
+  hemisphereLight,
+  placeAt,
+  roomGroup,
+  scene,
+  sunLight,
+} from '../engine/renderer.js';
 import { cylinder, extrude, group, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 import { fabric, wood } from '../engine/surface-materials.js';
 import { setScene } from '../game/scenes.js';
@@ -15,7 +23,16 @@ import { canPlace, decorNote, drawDecor, recolorItem } from './decorating.js';
 import { FURNITURE } from './furniture-catalog.js';
 import { EXTRA_GARLANDS, EXTRA_WALL_ART, EXTRA_WINDOW_VIEWS, HANGING_STYLES } from './more-room-styles.js';
 import { skyView } from './room-builder.js';
-import { FLOORS, ROOMS, STARTING_FURNITURE, WALLPAPERS, WALL_COLORS, floorTexture, roomTextures, wallTexture } from './room-styles.js';
+import {
+  FLOORS,
+  ROOMS,
+  STARTING_FURNITURE,
+  WALLPAPERS,
+  WALL_COLORS,
+  floorTexture,
+  roomTextures,
+  wallTexture,
+} from './room-styles.js';
 import { ownPets } from './travel.js';
 import { isHexColor } from '../pets/body/body-builder.js';
 import { Pet } from '../pets/pet.js';

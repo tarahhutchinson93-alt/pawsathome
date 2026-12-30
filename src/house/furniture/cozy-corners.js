@@ -6,7 +6,16 @@ import { matte } from '../../engine/materials.js';
 import { emitParticles } from '../../engine/particles.js';
 import { cylinder, group, roundedBox, sphere, torus } from '../../engine/shapes.js';
 import { fabric, wood } from '../../engine/surface-materials.js';
-import { animateOver, enjoy, leave, pointOn, tapWithPaw, tell, tiltHead, walkToFront } from './furniture-kit.js';
+import {
+  animateOver,
+  enjoy,
+  leave,
+  pointOn,
+  tapWithPaw,
+  tell,
+  tiltHead,
+  walkToFront,
+} from './furniture-kit.js';
 import { climbOn, setStatus } from '../../pets/behavior/furniture-use.js';
 import { angleToCamera } from '../../pets/personality/persona-habits.js';
 import { holdPose } from '../../scripting/script-runner.js';

@@ -19,7 +19,16 @@ import { HALF_PI } from '../../core/units.js';
 import { butterflyModel } from '../../creatures/small-wildlife.js';
 import { matte } from '../../engine/materials.js';
 import { scene } from '../../engine/renderer.js';
-import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../../engine/shapes.js';
+import {
+  cylinder,
+  extrude,
+  group,
+  heartShape,
+  roundedBox,
+  sphere,
+  starShape,
+  torus,
+} from '../../engine/shapes.js';
 import { pets, say } from '../../game/session.js';
 import { ballModels } from '../../game/spawning.js';
 import { careOf } from '../../pets/care/special-needs.js';

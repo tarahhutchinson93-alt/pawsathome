@@ -10,7 +10,17 @@ import { emitParticles } from '../engine/particles.js';
 import { camera3d, canvas, scene } from '../engine/renderer.js';
 import { earnCoins } from '../game/coins.js';
 import { changeNeed } from '../game/session.js';
-import { BRAIN_TEASERS, DIFFICULTY_NAMES, TRIP_CHALLENGES, basePay, difficultyLevel, gameName, goToChallenge, isBrainTeaser, moveOthersAside } from './brain-teasers.js';
+import {
+  BRAIN_TEASERS,
+  DIFFICULTY_NAMES,
+  TRIP_CHALLENGES,
+  basePay,
+  difficultyLevel,
+  gameName,
+  goToChallenge,
+  isBrainTeaser,
+  moveOthersAside,
+} from './brain-teasers.js';
 import { echoGame } from './echo-game.js';
 import { maze } from './maze.js';
 import { pawPairs } from './paw-pairs.js';
@@ -21,7 +31,14 @@ import { freeCell } from '../house/pathfinding.js';
 import { OUTINGS } from '../outings/destinations.js';
 import { writeDiary } from '../pets/personality/nature.js';
 import { saveGame, savedGame } from '../save/game-save.js';
-import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
+import {
+  finishScript,
+  holdPose,
+  playScript,
+  scripts,
+  untilStill,
+  walkTo,
+} from '../scripting/script-runner.js';
 import { SEASON_ICONS } from '../seasons/seasons.js';
 import { clock } from '../state/clock.js';
 import { graphics } from '../state/graphics.js';

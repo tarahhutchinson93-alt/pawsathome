@@ -24,7 +24,14 @@ import { angleTo, chatter, playSolo, setStatus } from '../pets/behavior/furnitur
 import { drinkWater } from '../pets/care/daily-care.js';
 import { favoredItem } from '../pets/personality/affinities.js';
 import { angleToCamera } from '../pets/personality/persona-habits.js';
-import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
+import {
+  finishScript,
+  holdPose,
+  playScript,
+  scripts,
+  untilStill,
+  walkTo,
+} from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';
 import { pointer } from '../state/pointer.js';
 import { props } from '../state/props.js';

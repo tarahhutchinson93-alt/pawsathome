@@ -16,7 +16,14 @@ import { chaseEachOther } from './chase-each-other.js';
 import { PAIR_SCENE_TEXT, chemistry } from './chemistry.js';
 import { sayHello } from './say-hello.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
-import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../../scripting/script-runner.js';
+import {
+  finishScript,
+  holdPose,
+  playScript,
+  scripts,
+  untilStill,
+  walkTo,
+} from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { pointer } from '../../state/pointer.js';
 import { props } from '../../state/props.js';

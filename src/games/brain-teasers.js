@@ -11,7 +11,18 @@ import { PREFERS_REDUCED_MOTION, camera3d, scene } from '../engine/renderer.js';
 import { cylinder, group, roundedBox, sphere } from '../engine/shapes.js';
 import { wood } from '../engine/surface-materials.js';
 import { raycaster, say } from '../game/session.js';
-import { ARCADE_GAMES, GAMES, GRID_DIRECTIONS, closeGame, gameLevel, gamesToday, openGames, setGameMood, shuffle, startGame } from './arcade.js';
+import {
+  ARCADE_GAMES,
+  GAMES,
+  GRID_DIRECTIONS,
+  closeGame,
+  gameLevel,
+  gamesToday,
+  openGames,
+  setGameMood,
+  shuffle,
+  startGame,
+} from './arcade.js';
 import { codeBreaker } from './code-breaker.js';
 import { herdSheep } from './herd-sheep.js';
 import { hiddenBones } from './hidden-bones.js';

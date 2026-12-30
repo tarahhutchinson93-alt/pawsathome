@@ -7,7 +7,15 @@ import { byId, clamp, color, ease, lerp, randomBetween, vec3 } from '../core/hel
 import { HALF_PI, chance } from '../core/units.js';
 import { matte } from '../engine/materials.js';
 import { emitParticles, particleMaterials } from '../engine/particles.js';
-import { IS_NIGHT, canvasTexture, currentSky, gardenGroup, scene, snowMaterials, sunLight } from '../engine/renderer.js';
+import {
+  IS_NIGHT,
+  canvasTexture,
+  currentSky,
+  gardenGroup,
+  scene,
+  snowMaterials,
+  sunLight,
+} from '../engine/renderer.js';
 import { cylinder, extrude, group, roundedBox, sphere } from '../engine/shapes.js';
 import { fabric } from '../engine/surface-materials.js';
 import { fadeScreen, setScene } from '../game/scenes.js';

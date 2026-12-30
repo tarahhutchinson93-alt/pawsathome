@@ -10,7 +10,14 @@ import { sphere } from '../engine/shapes.js';
 import { loseGame, setGameBody, setGameMessage, winGame } from './arcade.js';
 import { clearForGame, moveOthersAside, restoreFog } from './brain-teasers.js';
 import { freeCell } from '../house/pathfinding.js';
-import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
+import {
+  finishScript,
+  holdPose,
+  playScript,
+  scripts,
+  untilStill,
+  walkTo,
+} from '../scripting/script-runner.js';
 import { disposeModel } from '../seasons/seasons.js';
 import { clock } from '../state/clock.js';
 import { puzzle } from '../state/puzzle.js';

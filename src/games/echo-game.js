@@ -3,7 +3,14 @@ import { seconds } from '../core/units.js';
 import { camera3d } from '../engine/renderer.js';
 import { loseGame, setGameBody, setGameMessage, winGame } from './arcade.js';
 import { freeCell } from '../house/pathfinding.js';
-import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
+import {
+  finishScript,
+  holdPose,
+  playScript,
+  scripts,
+  untilStill,
+  walkTo,
+} from '../scripting/script-runner.js';
 import { puzzle } from '../state/puzzle.js';
 import { session } from '../state/session.js';
 import { createElement } from '../ui/hud.js';

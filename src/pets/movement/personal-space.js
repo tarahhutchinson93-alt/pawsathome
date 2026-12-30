@@ -5,7 +5,14 @@ import { extensible } from '../../core/extensible.js';
 import { clamp, randomBetween } from '../../core/helpers.js';
 import { TAU } from '../../core/units.js';
 import { pets } from '../../game/session.js';
-import { blocked, findRoute, freeCell, hasClearLine, navGrid, strollBounds } from '../../house/pathfinding.js';
+import {
+  blocked,
+  findRoute,
+  freeCell,
+  hasClearLine,
+  navGrid,
+  strollBounds,
+} from '../../house/pathfinding.js';
 import { inMiddle, stageNow } from '../behavior/decisions.js';
 import { Pet } from '../pet.js';
 import { isPetFree } from '../social/together.js';

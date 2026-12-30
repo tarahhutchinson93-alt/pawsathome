@@ -1,5 +1,13 @@
 import { sound } from '../audio/sound-effects.js';
-import { CARD_PICTURES, loseGame, setGameBody, setGameMessage, setGameMood, shuffle, winGame } from './arcade.js';
+import {
+  CARD_PICTURES,
+  loseGame,
+  setGameBody,
+  setGameMessage,
+  setGameMood,
+  shuffle,
+  winGame,
+} from './arcade.js';
 import { session } from '../state/session.js';
 import { createElement } from '../ui/hud.js';
 import { svgIcon } from '../ui/icons.js';

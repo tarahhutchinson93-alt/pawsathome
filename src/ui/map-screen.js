@@ -4,7 +4,15 @@ import { say } from '../game/session.js';
 import { defaultHome } from '../house/room-builder.js';
 import { roomName } from '../house/room-customizer.js';
 import { ROOMS } from '../house/room-styles.js';
-import { currentPlaceKey, enterPlace, isOutdoors, isTrip, ownPets, tripCompanions, visitPlace } from '../house/travel.js';
+import {
+  currentPlaceKey,
+  enterPlace,
+  isOutdoors,
+  isTrip,
+  ownPets,
+  tripCompanions,
+  visitPlace,
+} from '../house/travel.js';
 import { OUTINGS } from '../outings/destinations.js';
 import { roamTo } from '../pets/movement/personal-space.js';
 import { writeDiary } from '../pets/personality/nature.js';

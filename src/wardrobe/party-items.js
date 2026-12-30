@@ -5,8 +5,26 @@ import * as THREE from 'three';
 import { vec3 } from '../core/helpers.js';
 import { HALF_PI, TAU } from '../core/units.js';
 import { matte } from '../engine/materials.js';
-import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
-import { ITEMS_BY_ID, WARDROBE_ITEMS, backSeat, bowModel, defineItem, flowerModel, glassesLenses, neckwear } from './base-items.js';
+import {
+  cylinder,
+  extrude,
+  group,
+  heartShape,
+  roundedBox,
+  sphere,
+  starShape,
+  torus,
+} from '../engine/shapes.js';
+import {
+  ITEMS_BY_ID,
+  WARDROBE_ITEMS,
+  backSeat,
+  bowModel,
+  defineItem,
+  flowerModel,
+  glassesLenses,
+  neckwear,
+} from './base-items.js';
 
 export const glossy = (c, r = 0.35) =>
   new THREE.MeshStandardMaterial({

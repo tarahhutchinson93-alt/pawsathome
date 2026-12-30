@@ -12,7 +12,19 @@ import { roundedBox } from '../engine/shapes.js';
 import { earnCoins } from '../game/coins.js';
 import { changeNeed, say } from '../game/session.js';
 import { freeCell } from './pathfinding.js';
-import { angleTo, approach, chatter, checkFavoriteSpot, climbOff, climbOn, mouthAt, setStatus, slumber, toyMesh, useItem } from '../pets/behavior/furniture-use.js';
+import {
+  angleTo,
+  approach,
+  chatter,
+  checkFavoriteSpot,
+  climbOff,
+  climbOn,
+  mouthAt,
+  setStatus,
+  slumber,
+  toyMesh,
+  useItem,
+} from '../pets/behavior/furniture-use.js';
 import { scoopLitter } from '../pets/care/potty.js';
 import { freeSpot } from '../pets/movement/personal-space.js';
 import { angleToCamera } from '../pets/personality/persona-habits.js';

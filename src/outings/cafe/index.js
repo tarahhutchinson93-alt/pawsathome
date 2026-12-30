@@ -10,8 +10,45 @@ import { sphere } from '../../engine/shapes.js';
 import { fabric } from '../../engine/surface-materials.js';
 import { petsHere } from '../../house/travel.js';
 import { SPOTS_BY_PLACE, startsActivity, startsSpotAction } from '../../input/tap-targets.js';
-import { BARISTA_SPOT, BOOKCASE, FIREPLACE, STORY_CORNER, bookcase, bunting, candleLantern, fireplace, ivy, logBasket, roundRug, woodenDeck } from './cozy-models.js';
-import { BALL_PIT, CAT_SHELVES, COUNTER, CUSHION_NEST, FRIEND_WALL, JUKEBOX, LIGHT_POSTS, SEAT_OFFSET, TABLES, ballPit, cafeBuilding, catShelves, cobbles, cushionNest, flowerBox, friendWall, jukebox, lampPost, lightString, menuBoard, serviceCounter, terraceTable, townHouses } from './furnishings.js';
+import {
+  BARISTA_SPOT,
+  BOOKCASE,
+  FIREPLACE,
+  STORY_CORNER,
+  bookcase,
+  bunting,
+  candleLantern,
+  fireplace,
+  ivy,
+  logBasket,
+  roundRug,
+  woodenDeck,
+} from './cozy-models.js';
+import {
+  BALL_PIT,
+  CAT_SHELVES,
+  COUNTER,
+  CUSHION_NEST,
+  FRIEND_WALL,
+  JUKEBOX,
+  LIGHT_POSTS,
+  SEAT_OFFSET,
+  TABLES,
+  ballPit,
+  cafeBuilding,
+  catShelves,
+  cobbles,
+  cushionNest,
+  flowerBox,
+  friendWall,
+  jukebox,
+  lampPost,
+  lightString,
+  menuBoard,
+  serviceCounter,
+  terraceTable,
+  townHouses,
+} from './furnishings.js';
 import { OUTINGS, groundDisc, inviteGuests, leafTree, updateCritters } from '../destinations.js';
 import { inviteRegulars } from '../invite-regulars.js';
 import { Pet } from '../../pets/pet.js';
