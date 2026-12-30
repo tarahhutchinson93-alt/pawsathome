@@ -8,13 +8,7 @@ import { changeNeed, say } from '../../game/session.js';
 import { freeCell } from '../../house/pathfinding.js';
 import { PARK_MARKINGS } from '../../outings/park.js';
 import { angleTo, setStatus } from '../../pets/behavior/furniture-use.js';
-import {
-  changeBond,
-  climbMound,
-  gatherCrew,
-  leaveMound,
-  releaseCrew,
-} from '../../pets/social/park-regulars.js';
+import { changeBond, climbMound, gatherCrew, leaveMound, releaseCrew } from '../../pets/social/park-regulars.js';
 import { bondKey, midpoint } from '../../pets/social/together.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';

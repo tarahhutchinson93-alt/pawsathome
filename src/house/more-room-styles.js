@@ -7,16 +7,7 @@ import { color } from '../core/helpers.js';
 import { HALF_PI, TAU } from '../core/units.js';
 import { matte } from '../engine/materials.js';
 import { canvasTexture } from '../engine/renderer.js';
-import {
-  cylinder,
-  extrude,
-  group,
-  heartShape,
-  roundedBox,
-  sphere,
-  starShape,
-  torus,
-} from '../engine/shapes.js';
+import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 import { fabric } from '../engine/surface-materials.js';
 import { ROOM_MOODS } from './room-customizer.js';
 import { FLOORS, WALLPAPERS, WALL_COLORS, floorTexture, roomTextures, wallTexture } from './room-styles.js';

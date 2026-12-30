@@ -23,15 +23,7 @@ import { view } from '../state/view.js';
 import { leaveColorEditor } from './adoption.js';
 import { createElement, updateHud } from './hud.js';
 import { ITEMS_BY_ID, WARDROBE_ITEMS, WARDROBE_SLOTS } from '../wardrobe/base-items.js';
-import {
-  closetNote,
-  drawSavedDesigns,
-  drawSavedLooks,
-  drawStudio,
-  ownColors,
-  putOn,
-  thumbInto,
-} from '../wardrobe/design-studio.js';
+import { closetNote, drawSavedDesigns, drawSavedLooks, drawStudio, ownColors, putOn, thumbInto } from '../wardrobe/design-studio.js';
 
 export const thumbnailCache = {};
 

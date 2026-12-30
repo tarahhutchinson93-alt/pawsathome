@@ -16,13 +16,7 @@ import { litterIn } from '../pets/care/potty.js';
 import { SPECIAL_NEEDS } from '../pets/care/special-needs.js';
 import { cleanSpec } from '../pets/lookalike/lookalike-breed.js';
 import { resetPhotoMaker, strokes } from '../pets/lookalike/paintbrush.js';
-import {
-  cancelPhotoRequest,
-  checkPhotoModel,
-  currentLookalikeId,
-  drawPhotoMaker,
-  drawTintPanel,
-} from '../pets/lookalike/photo-maker.js';
+import { cancelPhotoRequest, checkPhotoModel, currentLookalikeId, drawPhotoMaker, drawTintPanel } from '../pets/lookalike/photo-maker.js';
 import { ensureNature, writeDiary } from '../pets/personality/nature.js';
 import { Pet } from '../pets/pet.js';
 import { saveGame, savedGame } from '../save/game-save.js';

@@ -9,7 +9,7 @@ import { camera3d } from '../../engine/renderer.js';
 import { changeNeed } from '../../game/session.js';
 import { fillBowl } from '../../game/spawning.js';
 import { actionsFor, performItemAction } from '../../house/object-actions.js';
-import { blocked, navGrid, walkableBounds } from '../../house/pathfinding.js';
+import { blocked, navGrid, strollBounds } from '../../house/pathfinding.js';
 import { currentPlaceKey, isTrip, leavePlace, ownedRooms, petsHere } from '../../house/travel.js';
 import { dropToy, playSolo, setStatus, slumber, useItem } from './furniture-use.js';
 import { eatFromBowl } from '../care/daily-care.js';
@@ -68,7 +68,7 @@ export function decideNext(pet) {
       O.push([w * breedWalkSpeed(pet, k) * (pet.did === k ? 0.25 : pet.did2 === k ? 0.6 : 1), k, f]);
     }
   };
-  const b = walkableBounds();
+  const b = strollBounds();
   const busy = !!stageNow();
   const rx = () => randomBetween(b.x1, b.x0);
   const rz = () => randomBetween(b.z1, b.z0);

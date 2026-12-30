@@ -9,7 +9,7 @@ import { emitParticles } from '../../engine/particles.js';
 import { camera3d } from '../../engine/renderer.js';
 import { changeNeed, say } from '../../game/session.js';
 import { ITEM_ACTIONS } from '../../house/object-actions.js';
-import { freeCell, walkableBounds } from '../../house/pathfinding.js';
+import { freeCell, strollBounds } from '../../house/pathfinding.js';
 import { doorAt } from '../../house/travel.js';
 import { stageNow } from '../behavior/decisions.js';
 import { SOLO_HABITS, playSolo, setStatus, useItem } from '../behavior/furniture-use.js';
@@ -32,7 +32,7 @@ const moreSoloHabits = {
   nosey: noseyAlone,
   burrowy: burrowyAlone,
   *sprinty(p) {
-    const b = walkableBounds();
+    const b = strollBounds();
     setStatus(p, 'going very, very fast');
     for (let i = 0; i < 5; i++) {
       const q = freeCell(i % 2 ? b.x0 + 0.4 : b.x1 - 0.4, randomBetween(b.z1, b.z0 + 0.8));

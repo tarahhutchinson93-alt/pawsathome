@@ -4,13 +4,7 @@
 import * as THREE from 'three';
 import { clamp, color, lerp, randomBetween, smoothstep, vec3 } from '../core/helpers.js';
 import { PI, TAU } from '../core/units.js';
-import {
-  CLOTH_KINDS,
-  baseMaterial,
-  createClothMaterial,
-  createFurMaterial,
-  matte,
-} from '../engine/materials.js';
+import { CLOTH_KINDS, baseMaterial, createClothMaterial, createFurMaterial, matte } from '../engine/materials.js';
 import { capGeometry, sphere, torus } from '../engine/shapes.js';
 import { aimHead } from './animation/aim-head.js';
 import { animateFace } from './animation/animate-face.js';

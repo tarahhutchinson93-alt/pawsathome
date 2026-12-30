@@ -2,7 +2,7 @@ import { pick, randomBetween } from '../../core/helpers.js';
 import { seconds } from '../../core/units.js';
 import { camera3d } from '../../engine/renderer.js';
 import { changeNeed, say } from '../../game/session.js';
-import { freeCell, walkableBounds } from '../../house/pathfinding.js';
+import { freeCell, strollBounds } from '../../house/pathfinding.js';
 import { mouthAt, setStatus, toyMesh } from '../behavior/furniture-use.js';
 import { angleToCamera, spotInFront } from './persona-habits.js';
 import { holdPose, walkTo } from '../../scripting/script-runner.js';
@@ -11,7 +11,7 @@ import { session } from '../../state/session.js';
 
 export function* fetchyAlone(pet) {
   const o = (pet.toy = toyMesh(pick(['plush', 'ball', 'sock'])));
-  const b = walkableBounds();
+  const b = strollBounds();
   setStatus(pet, 'carrying a toy around');
   for (let i = 0; i < 3; i++) {
     const q = i === 2 ? spotInFront(pet) : freeCell(randomBetween(b.x1, b.x0), randomBetween(b.z1, b.z0));

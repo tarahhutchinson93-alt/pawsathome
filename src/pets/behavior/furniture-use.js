@@ -35,16 +35,7 @@ import { startle } from '../personality/personas.js';
 import { noticeQuirk, quirk } from '../personality/quirks.js';
 import { noseReach } from '../social/together.js';
 import { saveGame } from '../../save/game-save.js';
-import {
-  finishScript,
-  holdPose,
-  localPoint,
-  playScript,
-  scripts,
-  stopPetScript,
-  untilStill,
-  walkTo,
-} from '../../scripting/script-runner.js';
+import { finishScript, holdPose, localPoint, playScript, scripts, stopPetScript, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { session } from '../../state/session.js';
 

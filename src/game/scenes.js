@@ -5,7 +5,7 @@ import { currentSky, roomGroup, scene, yardGroup } from '../engine/renderer.js';
 import { welcomeHome } from './homecoming.js';
 import { changeNeed, pets, say } from './session.js';
 import { closeGame } from '../games/arcade.js';
-import { buildNavGrid, walkableBounds } from '../house/pathfinding.js';
+import { buildNavGrid, strollBounds, walkableBounds } from '../house/pathfinding.js';
 import { buildRoom, roomDressing, settle, updateRoomLights } from '../house/room-builder.js';
 import { isOutdoors, isTrip, petsHere, placeName } from '../house/travel.js';
 import { OUTINGS } from '../outings/destinations.js';
@@ -107,10 +107,11 @@ export function goPlace(p) {
     });
     q.pos.set(99, 0, 99);
   });
+  const arrivals = strollBounds(0);
   L.forEach((other, i) => {
     const c = freeSpot(
       other,
-      other === session.selectedPet ? 0 : randomBetween(walkableBounds().x1, walkableBounds().x0),
+      other === session.selectedPet ? 0 : randomBetween(arrivals.x1, arrivals.x0),
       other === session.selectedPet ? 1.1 : randomBetween(1.9, walkableBounds().z0),
     );
     other.pos.set(c[0], 0, c[1]);

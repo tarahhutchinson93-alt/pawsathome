@@ -4,21 +4,14 @@ import { ZOO, ZOO_X } from '../../config/zoo.js';
 import { pick, randomBetween } from '../../core/helpers.js';
 import { plantGrass } from '../../creatures/animal-behavior.js';
 import { matte } from '../../engine/materials.js';
+import { mergeScenery } from '../../engine/merge-scenery.js';
 import { IS_NIGHT, grassPalette, placeAt, treePalette } from '../../engine/renderer.js';
 import { sphere } from '../../engine/shapes.js';
 import { fabric } from '../../engine/surface-materials.js';
 import { petsHere } from '../../house/travel.js';
 import { SPOTS_BY_PLACE, startsActivity, startsSpotAction } from '../../input/tap-targets.js';
 import { fence } from '../countryside.js';
-import {
-  OUTINGS,
-  REGULARS,
-  groundDisc,
-  inviteGuests,
-  leafTree,
-  speckledTexture,
-  updateCritters,
-} from '../destinations.js';
+import { OUTINGS, REGULARS, groundDisc, inviteGuests, leafTree, speckledTexture, updateCritters } from '../destinations.js';
 import { inviteRegulars } from '../invite-regulars.js';
 import { groundPatch, pavingTexture } from '../scenery-kit.js';
 import { CAROUSEL, buildCarousel, updateCarousel } from './carousel.js';
@@ -64,19 +57,19 @@ function lowFence(fromX, toX, height = ZOO.fenceHeight) {
   return rail;
 }
 
-function buildExhibits(g, critters) {
+function buildExhibits(g, still, critters) {
   zoo.exhibits = {};
   for (const exhibit of ZOO_EXHIBITS) {
     const { key, name, x, width, ground } = exhibit;
     if (ground) {
       g.add(groundPatch(matte(ground), x, -6.4, width * 1.18, 5.4));
       if (key === 'penguin') {
-        g.add(
+        still.add(
           lowFence(x - width / 2, PENGUIN_GATE.x - 0.45, exhibit.fenceHeight),
           lowFence(PENGUIN_GATE.x + 0.45, x + width / 2, exhibit.fenceHeight),
         );
-      } else g.add(lowFence(x - width / 2, x + width / 2, exhibit.fenceHeight));
-      placeAt(g, exhibitSign(name), x + width / 2 - 0.65, 0, -2.98, -0.1);
+      } else still.add(lowFence(x - width / 2, x + width / 2, exhibit.fenceHeight));
+      placeAt(still, exhibitSign(name), x + width / 2 - 0.65, 0, -2.98, -0.1);
     }
     const add = (kind, model, atX, atZ, turn, extra) => {
       placeAt(g, model, atX, 0, atZ, turn);
@@ -130,15 +123,17 @@ function buildZoo(g) {
   const lawn = groundDisc(g, speckledTexture(palette[0], palette.slice(1), 900, 23));
   lawn.scale.setScalar(1.7);
   buildPath(g);
-  buildExhibits(g, this.crit);
-  buildTrackside(g);
+  const still = new THREE.Group();
+  buildExhibits(g, still, this.crit);
+  buildTrackside(still);
   this.train = buildTrain(g);
   this.carousel = buildCarousel(g);
-  placeAt(g, zooGate(), ZOO_X.gate - 1.2, 0, -1.9, 0.5);
+  placeAt(still, zooGate(), ZOO_X.gate - 1.2, 0, -1.9, 0.5);
   this.passport = placeAt(g, passportBoard(), PASSPORT_BOARD.x, 0, PASSPORT_BOARD.z, 0.08);
-  placeAt(g, snackCart(), SNACK_CART.x, 0, SNACK_CART.z, -0.1);
+  placeAt(still, snackCart(), SNACK_CART.x, 0, SNACK_CART.z, -0.1);
   placeAt(g, balloonStand(), BALLOONS_X, 0, -2.95);
-  plantBackdrop(g);
+  plantBackdrop(still);
+  g.add(mergeScenery(still));
   plantGrass(g, g, LAWN_BLADES);
 }
 

@@ -28,14 +28,7 @@ import { approachPolitely, directionTo } from './meetings.js';
 import { policeAlone } from './police-alone.js';
 import { PAIR_MENU, PAIR_SCENES, bondKey, isPetFree, midpoint, noseReach } from './together.js';
 import { savedGame } from '../../save/game-save.js';
-import {
-  finishScript,
-  holdPose,
-  playScript,
-  scripts,
-  untilStill,
-  walkTo,
-} from '../../scripting/script-runner.js';
+import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { graphics } from '../../state/graphics.js';
 import { outing } from '../../state/outing.js';

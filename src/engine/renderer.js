@@ -104,8 +104,8 @@ export const skyColors = () =>
   IS_NIGHT ? '#54599a' : ['#a9dcf4', '#93d2f5', '#c3dbe6', '#cfe5f3'][season.index];
 
 export const currentSky = () => {
-  const o = OUTINGS[session.outingKey].sky;
-  return o && !IS_NIGHT && season.index !== 1
+  const { sky: o, keepsSky } = OUTINGS[session.outingKey];
+  return o && !IS_NIGHT && !keepsSky && season.index !== 1
     ? '#' +
         color(o)
           .lerp(color(skyColors()), season.index === 3 ? 0.6 : 0.35)

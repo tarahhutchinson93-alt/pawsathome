@@ -10,13 +10,7 @@ import { EYE_COLORS, FUR_COLORS } from '../breeds/fur-colors.js';
 import { MARKING_PRESETS, applyPreset, isPresetOn } from '../breeds/marking-presets.js';
 import { BASE_BREEDS } from '../breeds/mixed-breeds.js';
 import { baseBreedOf, breedList, fillBreedSelect } from '../breeds/more-breeds.js';
-import {
-  LOOKALIKE_PATTERNS,
-  LOOKALIKE_PROPORTIONS,
-  LOOKALIKE_ZONES,
-  cleanSpec,
-  lookalikeId,
-} from './lookalike-breed.js';
+import { LOOKALIKE_PATTERNS, LOOKALIKE_PROPORTIONS, LOOKALIKE_ZONES, cleanSpec, lookalikeId } from './lookalike-breed.js';
 import { setBrush, undoStroke } from './paintbrush.js';
 import { adoption } from '../../state/adoption.js';
 import { lookalike } from '../../state/lookalike.js';

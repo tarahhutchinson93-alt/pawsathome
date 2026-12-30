@@ -8,16 +8,7 @@ import { HALF_PI, TAU } from '../core/units.js';
 import { fishModel } from '../creatures/small-wildlife.js';
 import { matte } from '../engine/materials.js';
 import { IS_NIGHT, canvasTexture } from '../engine/renderer.js';
-import {
-  cylinder,
-  extrude,
-  group,
-  heartShape,
-  roundedBox,
-  sphere,
-  starShape,
-  torus,
-} from '../engine/shapes.js';
+import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 import { fabric, wood } from '../engine/surface-materials.js';
 import { roomTextures, wallTexture } from './room-styles.js';
 import { flowerModel } from '../wardrobe/base-items.js';

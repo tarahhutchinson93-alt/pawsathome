@@ -7,16 +7,7 @@ import { byId, color, pick, randomBetween, vec3 } from '../core/helpers.js';
 import { HALF_PI, chance, seconds } from '../core/units.js';
 import { matte } from '../engine/materials.js';
 import { camera3d, scene } from '../engine/renderer.js';
-import {
-  cylinder,
-  extrude,
-  group,
-  heartShape,
-  roundedBox,
-  sphere,
-  starShape,
-  torus,
-} from '../engine/shapes.js';
+import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 import { fabric, wood } from '../engine/surface-materials.js';
 import { changeNeed } from '../game/session.js';
 import { climbWall } from './climb-wall.js';
@@ -37,17 +28,7 @@ import { useBalanceBoard } from './use-balance-board.js';
 import { useBubbleMachine } from './use-bubble-machine.js';
 import { useSnuffleMat } from './use-snuffle-mat.js';
 import { watchTelevision } from './watch-television.js';
-import {
-  FURNITURE_USES,
-  angleTo,
-  approach,
-  climbOff,
-  climbOn,
-  playSolo,
-  setStatus,
-  slumber,
-  toyMesh,
-} from '../pets/behavior/furniture-use.js';
+import { FURNITURE_USES, angleTo, approach, climbOff, climbOn, playSolo, setStatus, slumber, toyMesh } from '../pets/behavior/furniture-use.js';
 import { cueTray } from '../pets/care/cues.js';
 import { holdPose, localPoint, stopPetScript, untilStill, walkTo } from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';

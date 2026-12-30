@@ -20,15 +20,7 @@ import { ageText, monthsPerHour, stageForAge, stageOf } from './life-stages.js';
 import { writeDiary } from '../personality/nature.js';
 import { isPetFree } from '../social/together.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
-import {
-  finishScript,
-  holdPose,
-  playScript,
-  scripts,
-  stopPetScript,
-  untilStill,
-  walkTo,
-} from '../../scripting/script-runner.js';
+import { finishScript, holdPose, playScript, scripts, stopPetScript, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { props } from '../../state/props.js';
 import { session } from '../../state/session.js';

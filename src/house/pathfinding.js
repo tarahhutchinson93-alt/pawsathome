@@ -20,6 +20,20 @@ export const walkableBounds = () =>
         z1: 2.4,
       };
 
+/** In big places the family stays within this many meters of the pet you are with. */
+const STROLL_RADIUS = 6.5;
+
+/** The part of this place that is within a stroll of `x`, which is where your pet is unless you say otherwise. */
+export function strollBounds(x = session.selectedPet?.pos.x ?? 0) {
+  const area = walkableBounds();
+  const center = clamp(x, area.x0, area.x1);
+  return {
+    ...area,
+    x0: Math.max(area.x0, center - STROLL_RADIUS),
+    x1: Math.min(area.x1, center + STROLL_RADIUS),
+  };
+}
+
 /** How far pets keep from the edge of things. */
 const PET_CLEARANCE = 0.22;
 

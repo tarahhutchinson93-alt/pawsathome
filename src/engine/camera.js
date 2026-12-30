@@ -347,6 +347,9 @@ export function frameGardenEditor(shot) {
     shot.zoom = 1;
   }
 }
+/** Zoomed right out: the distance per step of zoom, and how much the view leans toward your pet. */
+const PLACE_VIEW = { distance: 4.9, lean: 0.6, followRate: 2 };
+
 /** Pulls back to show the whole room or place. */
 export function applyOverview(shot) {
   shot.overview = view.overviewAmount =
@@ -357,7 +360,13 @@ export function applyOverview(shot) {
     session.mode === 'decor' ? 1 : session.mode === 'play' ? shot.zoom : clamp(shot.zoom, 0.6, 1.25);
   if (shot.overview) {
     const B = walkableBounds();
-    const D = 4.9 * shot.zoom * (shot.isNarrow ? 1.12 : 1);
+    // look around as you like, but a pet that is up to something stays in the picture
+    if (shot.pet?.script) {
+      const reach = halfWidthInView(PLACE_VIEW.distance * shot.zoom) * KEEP_IN_VIEW.zoomedOut;
+      const goal = clamp(view.panX, shot.pet.pos.x - reach, shot.pet.pos.x + reach);
+      view.panX = lerp(view.panX, goal, shot.isInstant ? 1 : ease(PLACE_VIEW.followRate, shot.dt));
+    }
+    const D = PLACE_VIEW.distance * shot.zoom * (shot.isNarrow ? 1.12 : 1);
     shot.distance = lerp(shot.distance, D, shot.overview);
     shot.height = lerp(shot.height, D * (shot.isNarrow ? 0.62 : 0.5), shot.overview);
     shot.targetX = lerp(shot.targetX, clamp(view.panX, B.x0, B.x1), shot.overview);
@@ -366,7 +375,11 @@ export function applyOverview(shot) {
     shot.angle *= 1 - shot.overview * 0.6;
     shot.shiftY *= 1 - shot.overview * (shot.isNarrow ? 1.5 : 0.6);
   } else {
-    view.panX = lerp(view.panX, shot.pet ? shot.pet.pos.x * 0.6 : 0, ease(2, shot.dt));
+    // zooming out starts from wherever your pet is
+    const reach = halfWidthInView(PLACE_VIEW.distance * maxZoom()) * KEEP_IN_VIEW.zoomedOut;
+    const petX = shot.pet ? shot.pet.pos.x : 0;
+    const start = clamp(petX * PLACE_VIEW.lean, petX - reach, petX + reach);
+    view.panX = lerp(view.panX, start, shot.isInstant ? 1 : ease(PLACE_VIEW.followRate, shot.dt));
   }
 }
 /** Some activities bring their own camera framing. */
@@ -387,6 +400,27 @@ export function applyActivityShot(shot) {
   }
 }
 
+/** How far from the middle of the picture your pet may be, as a share of half its width. */
+const KEEP_IN_VIEW = { usually: 0.5, inActivityShot: 0.75, zoomedOut: 0.8 };
+
+const halfWidthInView = (distance) =>
+  Math.tan(camera3d.fov * HALF_DEGREE) * camera3d.aspect * Math.max(distance, 1);
+
+/** Big places are wider than the picture, so the camera has to go along wherever your pet goes. */
+function keepPetInView(shot) {
+  const { pet } = shot;
+  const isFollowing =
+    pet && session.mode === 'play' && !session.openGame && !outing.trailObstacles && byId('gdn').hidden;
+  if (!isFollowing || shot.overview === 1) return;
+  const hasOwnShot = Boolean(currentShot());
+  // an activity frames what matters, but not while your pet is still on its way there
+  if (hasOwnShot && pet.activity !== 'walk') return;
+  const share = hasOwnShot ? KEEP_IN_VIEW.inActivityShot : KEEP_IN_VIEW.usually;
+  const reach = halfWidthInView(shot.distance) * share;
+  const followed = clamp(shot.targetX, pet.pos.x - reach, pet.pos.x + reach);
+  shot.targetX = lerp(followed, shot.targetX, hasOwnShot ? 0 : shot.overview);
+}
+
 export function moveCamera(shot) {
   {
     const fz =
@@ -398,6 +432,7 @@ export function moveCamera(shot) {
       shot.targetZ = lerp(shot.targetZ, session.place === 'yard' ? -0.6 : roomState.backZ * 0.3 + 0.4, fz);
       shot.targetY = lerp(shot.targetY, 0.35, fz);
     }
+    keepPetInView(shot);
     const c = cameraShift;
     const R0 = Math.hypot(shot.distance, shot.height);
     const el0 = clamp(

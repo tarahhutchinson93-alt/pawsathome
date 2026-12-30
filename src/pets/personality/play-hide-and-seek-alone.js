@@ -4,7 +4,7 @@ import { emitParticles } from '../../engine/particles.js';
 import { camera3d } from '../../engine/renderer.js';
 import { earnCoins } from '../../game/coins.js';
 import { changeNeed, say } from '../../game/session.js';
-import { freeCell, walkableBounds } from '../../house/pathfinding.js';
+import { freeCell, strollBounds } from '../../house/pathfinding.js';
 import { approach, climbOff, climbOn, setStatus } from '../behavior/furniture-use.js';
 import { angleToCamera, isPetHere } from './persona-habits.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
@@ -18,7 +18,7 @@ export function* playHideAndSeekAlone(pet) {
       : ['tent', 'box', 'bed', 'tower', 'chair', 'sofa']
           .map((k) => roomState.items.find((i) => i.k === k && !i.busy))
           .find(Boolean);
-  const b = walkableBounds();
+  const b = strollBounds();
   pet.fear = 1;
   pet.pat = 0;
   setStatus(pet, 'hiding');

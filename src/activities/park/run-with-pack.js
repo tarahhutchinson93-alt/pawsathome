@@ -8,15 +8,7 @@ import { freeCell, walkableBounds } from '../../house/pathfinding.js';
 import { angleTo, setStatus } from '../../pets/behavior/furniture-use.js';
 import { seniorAmount } from '../../pets/growth/life-stages.js';
 import { freeSpot } from '../../pets/movement/personal-space.js';
-import {
-  changeBond,
-  gatherCrew,
-  pantFor,
-  playBowTo,
-  releaseCrew,
-  runToward,
-  setPlaySpeed,
-} from '../../pets/social/park-regulars.js';
+import { changeBond, gatherCrew, pantFor, playBowTo, releaseCrew, runToward, setPlaySpeed } from '../../pets/social/park-regulars.js';
 import { bondKey } from '../../pets/social/together.js';
 import { savedGame } from '../../save/game-save.js';
 import { finishScript, holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';

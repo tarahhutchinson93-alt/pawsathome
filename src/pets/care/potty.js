@@ -18,31 +18,14 @@ import { buildRoom, settle } from '../../house/room-builder.js';
 import { ROOM_SIZES } from '../../house/room-styles.js';
 import { currentPlaceKey, doorAt, ownPets, visitPlace } from '../../house/travel.js';
 import { clearYaw } from '../behavior/decisions.js';
-import {
-  FURNITURE_USES,
-  SOLO_HABITS,
-  angleTo,
-  approach,
-  climbOff,
-  climbOn,
-  playSolo,
-  setStatus,
-  useItem,
-} from '../behavior/furniture-use.js';
+import { FURNITURE_USES, SOLO_HABITS, angleTo, approach, climbOff, climbOn, playSolo, setStatus, useItem } from '../behavior/furniture-use.js';
 import { takePottyBreak } from './take-potty-break.js';
 import { stageOf } from '../growth/life-stages.js';
 import { angleToCamera, isPetHere } from '../personality/persona-habits.js';
 import { needDrain } from '../personality/personas.js';
 import { isPetFree } from '../social/together.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
-import {
-  finishScript,
-  holdPose,
-  scripts,
-  stopPetScript,
-  untilStill,
-  walkTo,
-} from '../../scripting/script-runner.js';
+import { finishScript, holdPose, scripts, stopPetScript, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { roomState } from '../../state/room-state.js';
 import { session } from '../../state/session.js';
 import { setMenu } from '../../ui/toolbar.js';

@@ -5,14 +5,7 @@ import { extensible } from '../../core/extensible.js';
 import { clamp, randomBetween } from '../../core/helpers.js';
 import { TAU } from '../../core/units.js';
 import { pets } from '../../game/session.js';
-import {
-  blocked,
-  findRoute,
-  freeCell,
-  hasClearLine,
-  navGrid,
-  walkableBounds,
-} from '../../house/pathfinding.js';
+import { blocked, findRoute, freeCell, hasClearLine, navGrid, strollBounds } from '../../house/pathfinding.js';
 import { inMiddle, stageNow } from '../behavior/decisions.js';
 import { Pet } from '../pet.js';
 import { isPetFree } from '../social/together.js';
@@ -22,7 +15,7 @@ export const nearbyPets = (p) =>
   pets.filter((other) => other !== p && other.root.visible && other.pos.y < 0.3);
 
 export function freeSpot(p, x, z, ring) {
-  const B = walkableBounds();
+  const B = strollBounds(x);
   const O = nearbyPets(p);
   const mid0 = !!stageNow();
   const sc = (a, b) =>
@@ -69,6 +62,11 @@ export const roamTo = (p, x, z, fast, then, wp) => {
   p.go(s[0], s[1], fast, then, wp);
   p.exact = true;
 };
+
+const ASIDE = { share: 0.8, most: 3.5 };
+
+/** Out of the way: toward the other side of the room, but never far. */
+const stepAside = (x) => x + clamp(-ASIDE.share * x - x, -ASIDE.most, ASIDE.most);
 
 export const BODY_CIRCLES = [
   [0.4, 0.25],
@@ -136,7 +134,7 @@ export function setup() {
           !(this.script && this.script === other.script) &&
           Math.hypot(other.pos.x - x, other.pos.z - z) < 1
         ) {
-          roamTo(other, other.pos.x * -0.8, other.pos.z, false);
+          roamTo(other, stepAside(other.pos.x), other.pos.z, false);
         }
       }
     }

@@ -16,14 +16,7 @@ import { mouthAt, setStatus } from '../behavior/furniture-use.js';
 import { discoverFavorite } from '../personality/nature.js';
 import { angleToCamera, spotInFront } from '../personality/persona-habits.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
-import {
-  holdPose,
-  playScript,
-  scripts,
-  stopPetScript,
-  untilStill,
-  walkTo,
-} from '../../scripting/script-runner.js';
+import { holdPose, playScript, scripts, stopPetScript, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { session } from '../../state/session.js';
 import { updateHud } from '../../ui/hud.js';

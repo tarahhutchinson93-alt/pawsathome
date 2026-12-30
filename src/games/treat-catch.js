@@ -8,14 +8,7 @@ import { camera3d, scene } from '../engine/renderer.js';
 import { group, roundedBox, sphere } from '../engine/shapes.js';
 import { loseGame, setGameBody, setGameMessage, winGame } from './arcade.js';
 import { freeCell } from '../house/pathfinding.js';
-import {
-  finishScript,
-  holdPose,
-  playScript,
-  scripts,
-  untilStill,
-  walkTo,
-} from '../scripting/script-runner.js';
+import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';
 import { props } from '../state/props.js';
 import { puzzle } from '../state/puzzle.js';

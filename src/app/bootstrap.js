@@ -15,17 +15,7 @@ import { beginGame, showHome } from '../game/scenes.js';
 import { pets, say } from '../game/session.js';
 import { createProps, respawn } from '../game/spawning.js';
 import { closeGame, openGames } from '../games/arcade.js';
-import {
-  canPlace,
-  closeDecor,
-  decorNote,
-  drawSelectionRing,
-  openDecor,
-  storeItemPosition,
-  stowItem,
-  toggleWholeRoom,
-  turnItem,
-} from '../house/decorating.js';
+import { canPlace, closeDecor, decorNote, drawSelectionRing, openDecor, storeItemPosition, stowItem, toggleWholeRoom, turnItem } from '../house/decorating.js';
 import { buildRoom, createDressing, defaultHome, redrawView } from '../house/room-builder.js';
 import { createPlayProps } from '../house/toy-props.js';
 import { buildGarden } from '../house/yard.js';

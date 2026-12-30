@@ -5,16 +5,7 @@ import * as THREE from 'three';
 import { color, lerp, vec3 } from '../core/helpers.js';
 import { HALF_PI, PI, TAU } from '../core/units.js';
 import { matte } from '../engine/materials.js';
-import {
-  cylinder,
-  extrude,
-  group,
-  heartShape,
-  roundedBox,
-  sphere,
-  starShape,
-  torus,
-} from '../engine/shapes.js';
+import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 
 export let WARDROBE_ITEMS;
 export let ITEMS_BY_ID;

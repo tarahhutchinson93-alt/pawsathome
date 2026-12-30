@@ -9,14 +9,7 @@ import { earnCoins } from '../../game/coins.js';
 import { changeNeed, say } from '../../game/session.js';
 import { OUTINGS } from '../../outings/destinations.js';
 import { mouthAt, setStatus } from '../../pets/behavior/furniture-use.js';
-import {
-  changeBond,
-  distanceBetween,
-  gatherCrew,
-  releaseCrew,
-  runToward,
-  setPlaySpeed,
-} from '../../pets/social/park-regulars.js';
+import { changeBond, distanceBetween, gatherCrew, releaseCrew, runToward, setPlaySpeed } from '../../pets/social/park-regulars.js';
 import { bondKey, noseReach } from '../../pets/social/together.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';

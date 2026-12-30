@@ -2,7 +2,7 @@ import { pick, randomBetween } from '../../core/helpers.js';
 import { chance, seconds } from '../../core/units.js';
 import { camera3d } from '../../engine/renderer.js';
 import { changeNeed } from '../../game/session.js';
-import { freeCell, walkableBounds } from '../../house/pathfinding.js';
+import { freeCell, strollBounds } from '../../house/pathfinding.js';
 import { angleTo, approach, setStatus } from '../behavior/furniture-use.js';
 import { angleToCamera } from './persona-habits.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
@@ -14,7 +14,7 @@ export function* inspectAlone(pet) {
   setStatus(pet, 'investigating');
   for (let n = 0; n < 2; n++) {
     const it = L.length ? pick(L) : null;
-    const b = walkableBounds();
+    const b = strollBounds();
     const q = it ? approach(it) : freeCell(randomBetween(b.x1, b.x0), randomBetween(b.z1, b.z0));
     walkTo(pet, q[0], q[1], false, pet.model.cat ? null : 'sniff');
     yield untilStill(pet);

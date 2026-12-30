@@ -23,14 +23,7 @@ import { camera3d } from '../../engine/renderer.js';
 import { earnCoins } from '../../game/coins.js';
 import { changeNeed, raycaster, say } from '../../game/session.js';
 import { walkableBounds } from '../../house/pathfinding.js';
-import {
-  SPOTS_BY_PLACE,
-  pickSpot,
-  startsActivity,
-  startsSpotAction,
-  tapPoint,
-  tapSphere,
-} from '../../input/tap-targets.js';
+import { SPOTS_BY_PLACE, pickSpot, startsActivity, startsSpotAction, tapPoint, tapSphere } from '../../input/tap-targets.js';
 import { OUTINGS, REGULARS } from '../../outings/destinations.js';
 import { setStatus } from '../../pets/behavior/furniture-use.js';
 import { drive } from '../../pets/personality/breed-drives.js';

@@ -94,7 +94,7 @@ function awning(width) {
 }
 
 export function cafeBuilding() {
-  const wall = matte('#f6dcc2');
+  const wall = matte('#f3cfa8');
   const width = CAFE.halfWidth * 2 - 3;
   const model = group(
     roundedBox(width, 3.5, 0.3, 0.04, wall, 0, 1.75, -0.16),
@@ -106,8 +106,6 @@ export function cafeBuilding() {
   sign.position.set(0, 3.02, 0.166);
   const left = shopWindow(2.1);
   left.position.set(-6.6, 1.7, 0.02);
-  const right = shopWindow(2);
-  right.position.set(6.6, 1.7, 0.02);
   const cover = awning(5.4);
   cover.position.set(0, 2.62, 0.02);
   // the serving hatch, warm and lit from inside
@@ -116,7 +114,7 @@ export function cafeBuilding() {
     new THREE.MeshBasicMaterial({ color: '#f8cf8e' }),
   );
   hatch.position.set(0, 1.62, 0.01);
-  model.add(sign, left, right, cover, hatch, ...shelfOfCups());
+  model.add(sign, left, cover, hatch, ...shelfOfCups());
   for (const side of [-1, 1])
     model.add(roundedBox(0.12, 1.35, 0.16, 0.03, matte(CREAM), side * 2.25, 1.62, 0.04));
   return model;
@@ -446,7 +444,7 @@ export function townHouses(g) {
             0.82,
             0.04,
             0.01,
-            new THREE.MeshBasicMaterial({ color: (i + floor) % 3 ? '#9fc4d6' : '#ffe0a0' }),
+            new THREE.MeshBasicMaterial({ color: (i + floor + side) % 3 < 1 ? '#a9b8cc' : '#ffdc94' }),
             side,
             floor * 1.6 + 1.3,
             0.34,

@@ -58,7 +58,8 @@ export function finishScript(s) {
     pet.hid = false;
     pet.nudgeTime = 0;
     pet.lab = '';
-    const land = pet.pos.y > 0.02;
+    // up on something or down in the water: hop back to where they can stand
+    const land = Math.abs(pet.pos.y) > 0.02;
     pet.set('idle', {
       t: randomBetween(2.5, 1.2),
       pose: 'stand',

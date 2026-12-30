@@ -3,15 +3,7 @@ import { vec3 } from '../core/helpers.js';
 import { seconds } from '../core/units.js';
 import { emitParticles } from '../engine/particles.js';
 import { GRID_DIRECTIONS, setGameBody, setGameMessage, shuffle, winGame } from './arcade.js';
-import {
-  buttonBar,
-  clearForGame,
-  createPads,
-  hintButton,
-  hopToPad,
-  moveOthersAside,
-  restoreFog,
-} from './brain-teasers.js';
+import { buttonBar, clearForGame, createPads, hintButton, hopToPad, moveOthersAside, restoreFog } from './brain-teasers.js';
 import { finishScript, playScript, scripts } from '../scripting/script-runner.js';
 import { puzzle } from '../state/puzzle.js';
 import { session } from '../state/session.js';

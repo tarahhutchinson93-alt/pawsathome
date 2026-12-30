@@ -9,7 +9,7 @@ import { changeNeed } from '../game/session.js';
 import { freeCell } from '../house/pathfinding.js';
 import { petsHere } from '../house/travel.js';
 import { angleTowardCamera, hideGameButtons, showGameButtons } from '../outings/beach.js';
-import { freeSpot } from '../pets/movement/personal-space.js';
+import { freeSpot, roamTo } from '../pets/movement/personal-space.js';
 import { isPetFree } from '../pets/social/together.js';
 import { holdPose, untilStill, walkTo } from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';
@@ -56,9 +56,15 @@ function* untilStillOrBlocked(pet) {
   }
 }
 
-/** Walks all the way there, however far it is. A single `untilStill` gives up after a while. */
+/** Walks all the way there, however far it is and whoever is in the way. */
 export function* walkAllTheWay(pet, x, z) {
   const [toX, toZ] = freeCell(x, z);
+  yield* walkAsFarAsPossible(pet, toX, toZ);
+  comeWithinReach(pet, toX, toZ);
+}
+
+/** A single `untilStill` gives up after a while, so this keeps going for as long as it helps. */
+function* walkAsFarAsPossible(pet, toX, toZ) {
   if (pet === session.selectedPet && Math.abs(pet.pos.x - toX) > TOO_FAR_TO_WATCH)
     takeShortcut(pet, toX, toZ);
   let lastDistance = Infinity;
@@ -69,6 +75,18 @@ export function* walkAllTheWay(pet, x, z) {
     lastDistance = distance;
     walkTo(pet, toX, toZ, distance > RUN_BEYOND);
     yield* untilStillOrBlocked(pet);
+  }
+}
+
+const ONLOOKERS = { stepBack: 1.2 };
+
+/** Sends anybody with nothing better to do away from `x, z`, so you can see what is going on. */
+export function clearTheView(x, z, radius, players = []) {
+  for (const other of petsHere()) {
+    const isClose = Math.hypot(other.pos.x - x, other.pos.z - z) < radius;
+    if (!isClose || players.includes(other) || !isPetFree(other)) continue;
+    const side = other.pos.x < x ? -1 : 1;
+    roamTo(other, x + side * (radius + ONLOOKERS.stepBack), other.pos.z, false);
   }
 }
 
@@ -108,8 +126,21 @@ export function* celebrate(pet, joy) {
   yield seconds(1.8);
 }
 
+/** Nobody can jump further than this. */
+const LONGEST_LEAP = 2.8;
+
+/** If a walk got blocked, the picture fades and the pet is where it was going, instead of flying there. */
+export function comeWithinReach(pet, x, z) {
+  if (Math.hypot(pet.pos.x - x, pet.pos.z - z) < LONGEST_LEAP) return;
+  const [nearX, nearZ] = freeCell(x, z);
+  pet.pos.set(nearX, 0, nearZ);
+  pet.ground();
+  if (pet === session.selectedPet) fadeScreen();
+}
+
 /** Up onto something, and back down to where it can stand. */
 export function* leapOnto(pet, x, y, z) {
+  comeWithinReach(pet, x, z);
   pet.free = true;
   pet.leap(x, y, z);
   yield () => !pet.leapArc;

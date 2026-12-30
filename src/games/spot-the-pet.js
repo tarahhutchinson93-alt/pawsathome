@@ -6,14 +6,7 @@ import { camera3d } from '../engine/renderer.js';
 import { loseGame, setGameBody, setGameMessage, winGame } from './arcade.js';
 import { blocked, freeCell, walkableBounds } from '../house/pathfinding.js';
 import { angleTo, dropToy, mouthAt, toyMesh } from '../pets/behavior/furniture-use.js';
-import {
-  finishScript,
-  holdPose,
-  playScript,
-  scripts,
-  untilStill,
-  walkTo,
-} from '../scripting/script-runner.js';
+import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';
 import { props } from '../state/props.js';
 import { puzzle } from '../state/puzzle.js';

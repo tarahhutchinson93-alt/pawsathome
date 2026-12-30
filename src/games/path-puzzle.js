@@ -5,14 +5,7 @@ import { emitParticles } from '../engine/particles.js';
 import { loseGame, setGameBody, setGameMessage, winGame } from './arcade.js';
 import { clearForGame, createPads, hopToPad, moveOthersAside, restoreFog } from './brain-teasers.js';
 import { freeCell } from '../house/pathfinding.js';
-import {
-  finishScript,
-  holdPose,
-  playScript,
-  scripts,
-  untilStill,
-  walkTo,
-} from '../scripting/script-runner.js';
+import { finishScript, holdPose, playScript, scripts, untilStill, walkTo } from '../scripting/script-runner.js';
 import { puzzle } from '../state/puzzle.js';
 import { session } from '../state/session.js';
 

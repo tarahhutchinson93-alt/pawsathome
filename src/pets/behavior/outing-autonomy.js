@@ -2,6 +2,7 @@
  * Pets you aren't playing with find their own fun outside
  */
 import { ACTIVITIES } from '../../activities/home/base-activities.js';
+import { ZOO_X } from '../../config/zoo.js';
 import { byId, pick } from '../../core/helpers.js';
 import { updateCamera } from '../../engine/camera.js';
 import { earnCoins } from '../../game/coins.js';
@@ -47,6 +48,12 @@ export function* withoutMessages(g) {
 
 export const spotClaims = {};
 
+/** Pets left to themselves only take up things this close by. */
+const WITHIN_STROLL = 8;
+const ACTIVITY_PLACES = { zcapybara: ZOO_X.capybara };
+
+const isWithinStroll = (pet, x) => Math.abs(pet.pos.x - x) < WITHIN_STROLL;
+
 export const AUTONOMOUS_ACTIVITIES = {
   beach: ['waves', 'crab', 'castle', 'swim', 'gullz'],
   woods: ['squirrel', 'stream', 'log'],
@@ -61,7 +68,10 @@ export const AUTONOMOUS_ACTIVITIES = {
 export function useNearbySpot(pet) {
   const c = pet.model.cat ? 1 : 0;
   const L = currentSpots().filter(
-    (s) => !(spotClaims[s.n] && spotClaims[s.n] !== pet && spotClaims[s.n].script) && s.auto,
+    (s) =>
+      !(spotClaims[s.n] && spotClaims[s.n] !== pet && spotClaims[s.n].script) &&
+      s.auto &&
+      isWithinStroll(pet, s.x),
   );
   if (!L.length) {
     return false;
@@ -76,9 +86,6 @@ export function useNearbySpot(pet) {
   const q = playScript([pet], withoutMessages(SPOT_ACTIONS[f](pet, s)), () => {
     pet.free = false;
     pet.forcedSpeed = 0;
-    if (pet.pos.y > 0.02 && !pet.leapArc) {
-      pet.pos.y = 0;
-    }
     if (spotClaims[s.n] === pet) {
       delete spotClaims[s.n];
     }
@@ -94,9 +101,6 @@ export function startAutonomousActivity(pet, k) {
     pet.hid = false;
     pet.free = false;
     pet.forcedSpeed = 0;
-    if (pet.pos.y && !pet.leapArc) {
-      pet.pos.y = 0;
-    }
   });
   s.key = 'solo';
 }
@@ -126,7 +130,8 @@ function extendNaturalChoices(base) {
         !(k === 'swim' && pet.model.cat) &&
         !(k === 'news' && pet.model.cat) &&
         !(k === 'log' && seniorAmount(pet.data) > 0.4) &&
-        ACTIVITIES[k]
+        ACTIVITIES[k] &&
+        isWithinStroll(pet, ACTIVITY_PLACES[k] ?? pet.pos.x)
       ) {
         add(0.7 * me * pl, k + 'A', () => {
           pet.ax = k;

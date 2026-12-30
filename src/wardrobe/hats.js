@@ -5,16 +5,7 @@ import * as THREE from 'three';
 import { lerp, vec3 } from '../core/helpers.js';
 import { HALF_PI, TAU } from '../core/units.js';
 import { matte } from '../engine/materials.js';
-import {
-  cylinder,
-  extrude,
-  group,
-  heartShape,
-  roundedBox,
-  sphere,
-  starShape,
-  torus,
-} from '../engine/shapes.js';
+import { cylinder, extrude, group, heartShape, roundedBox, sphere, starShape, torus } from '../engine/shapes.js';
 import { fabric } from '../engine/surface-materials.js';
 import { bowModel, flowerModel } from './base-items.js';
 import { hatDome, placeOnBack } from './everyday-items.js';

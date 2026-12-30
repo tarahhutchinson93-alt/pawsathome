@@ -3,7 +3,7 @@
  */
 import { randomBetween } from '../../core/helpers.js';
 import { chance, seconds } from '../../core/units.js';
-import { blocked, freeCell, navGrid } from '../../house/pathfinding.js';
+import { blocked, freeCell, navGrid, strollBounds } from '../../house/pathfinding.js';
 import { nearbyPets } from '../movement/personal-space.js';
 import { groomNaturally } from './groom-naturally.js';
 import { napTogether } from './nap-together.js';
@@ -45,8 +45,9 @@ const hasRoomAt = (x, z, r = 0.8) => {
 export function roomySpot(pet) {
   let best = null;
   let bd = 9;
+  const near = strollBounds(pet.pos.x);
   for (let i = 0; i < 60; i++) {
-    const x = randomBetween(navGrid.b.x1, navGrid.b.x0);
+    const x = randomBetween(near.x1, near.x0);
     const z = randomBetween(navGrid.b.z1, navGrid.b.z0);
     const d = Math.hypot(x - pet.pos.x, z - pet.pos.z);
     if (

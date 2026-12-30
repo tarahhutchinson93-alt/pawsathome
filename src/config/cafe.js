@@ -191,3 +191,44 @@ export const FRIENDSHIP_WORDS = [
   'best friends',
   'inseparable',
 ];
+
+/** Behind the counter, every day. */
+export const BARISTA = { id: 'cToffee', breed: 'cocker', name: 'Toffee', age: 50 };
+
+/** What Toffee says when you stop by. {pet} becomes your pet’s name. */
+export const BARISTA_CHAT = [
+  'Toffee remembers every order. Even the ones from puppyhood.',
+  'Toffee has saved {pet} the warm seat by the fire.',
+  'Toffee polished one cup the entire time you were talking.',
+  'Toffee says the secret ingredient is always butter.',
+  'Toffee asked after the whole family, by name.',
+];
+
+/** Icing, topping and finishing touch, for decorating a pupcake. */
+export const PUPCAKE_CHOICES = {
+  icing: [
+    ['Strawberry pink', '#f7a8bb'],
+    ['Blueberry blue', '#a9b8ec'],
+    ['Mint green', '#aadcb8'],
+    ['Banana yellow', '#f8e08e'],
+  ],
+  topping: [
+    ['A strawberry', 'strawberry'],
+    ['A little bone', 'bone'],
+    ['A tiny fish', 'fish'],
+    ['Paw print biscuit', 'paw'],
+  ],
+  finish: [
+    ['Sprinkles', 'sprinkles'],
+    ['A candle', 'candle'],
+    ['A heart flag', 'flag'],
+  ],
+};
+
+/** Toasting a biscuit over the fire. Progress goes from 0, raw, to 1, charcoal. */
+export const TOASTING = {
+  rounds: 3,
+  /** Seconds from raw to charcoal, a little different every time. */
+  seconds: { fastest: 4.6, slowest: 7.4 },
+  golden: { from: 0.52, to: 0.8 },
+};

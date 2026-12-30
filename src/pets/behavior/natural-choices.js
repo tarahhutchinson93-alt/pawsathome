@@ -7,7 +7,7 @@ import { clamp, randomBetween } from '../../core/helpers.js';
 import { IS_NIGHT } from '../../engine/renderer.js';
 import { pets } from '../../game/session.js';
 import { ITEM_ACTIONS } from '../../house/object-actions.js';
-import { walkableBounds } from '../../house/pathfinding.js';
+import { strollBounds } from '../../house/pathfinding.js';
 import { petsHere } from '../../house/travel.js';
 import { isOffGround, stageNow, startIdle, startMeeting } from './decisions.js';
 import { playSolo, setStatus, useItem } from './furniture-use.js';
@@ -124,7 +124,7 @@ function extendNaturalChoices() {
       add(1.1, 'zoom', () => {
         noticeQuirk(pet, 'zoomer');
         pet.lab = 'having the zoomies';
-        const b = walkableBounds();
+        const b = strollBounds();
         const g = (n) =>
           roamTo(pet, randomBetween(b.x1, b.x0), randomBetween(b.z1, b.z0), true, () =>
             n ? g(n - 1) : startIdle(pet, 'bow', 1.2),

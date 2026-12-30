@@ -8,7 +8,7 @@ import { camera3d, scene } from '../../engine/renderer.js';
 import { sphere } from '../../engine/shapes.js';
 import { earnCoins } from '../../game/coins.js';
 import { changeNeed, say } from '../../game/session.js';
-import { walkableBounds } from '../../house/pathfinding.js';
+import { strollBounds } from '../../house/pathfinding.js';
 import { setStatus } from '../behavior/furniture-use.js';
 import { freeSpot } from '../movement/personal-space.js';
 import { angleToCamera } from './persona-habits.js';
@@ -22,8 +22,8 @@ function* digSomewhere(pet) {
   const m = sphere(0.3, matte(season.isWinter ? '#dfe9f4' : '#a5744a'), 0, 0, 0, 1.2, 0.35, 0.9);
   const q = freeSpot(
     pet,
-    randomBetween(walkableBounds().x1, walkableBounds().x0),
-    randomBetween(walkableBounds().z1, walkableBounds().z0),
+    randomBetween(strollBounds().x1, strollBounds().x0),
+    randomBetween(strollBounds().z1, strollBounds().z0),
   );
   setStatus(pet, 'digging a hole');
   walkTo(pet, q[0], q[1], false, 'sniff');

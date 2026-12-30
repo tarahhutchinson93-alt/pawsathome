@@ -1,3 +1,4 @@
+import { walkAllTheWay } from '../activity-kit.js';
 import { coinText, hurdles } from './base-activities.js';
 import { sound } from '../../audio/sound-effects.js';
 import { byId, lerp, perFrameBlend, randomBetween, vec3 } from '../../core/helpers.js';
@@ -9,10 +10,12 @@ import { changeNeed, say } from '../../game/session.js';
 import { petsHere } from '../../house/travel.js';
 import { roamTo } from '../../pets/movement/personal-space.js';
 import { isPetFree } from '../../pets/social/together.js';
-import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
+import { holdPose } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
 import { session } from '../../state/session.js';
 import { drawTray } from '../../ui/toolbar.js';
+
+const START = { x: -3.1, z: 0.75, settle: 0.4 };
 
 export function* runJumpCourse(pet) {
   hurdles.forEach((h) => {
@@ -21,10 +24,10 @@ export function* runJumpCourse(pet) {
     h.userData.b.rotation.set(0, 0, 0);
     h.userData.f = 0;
   });
+  yield* walkAllTheWay(pet, START.x, START.z);
+  pet.nudge(START.x, START.z, START.settle);
+  yield START.settle;
   pet.free = true;
-  walkTo(pet, -3.1, 0.75, true);
-  yield untilStill(pet);
-  pet.pos.set(-3.1, 0, 0.75);
   holdPose(pet, pet.model.cat ? 'crouch' : 'bow', Math.PI / 2, null);
   pet.wiggleTimer = 0.9;
   say('Get ready… tap Jump! at each fence');

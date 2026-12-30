@@ -1,5 +1,5 @@
 /** All aboard the train, and round and round on the carousel. The whole family can come. */
-import { celebrate, leapOnto, overTime, playNotes, walkAllTheWay } from '../activity-kit.js';
+import { celebrate, comeWithinReach, leapOnto, overTime, playNotes, walkAllTheWay } from '../activity-kit.js';
 import { sound } from '../../audio/sound-effects.js';
 import { ZOO, ZOO_X } from '../../config/zoo.js';
 import { pick, vec3 } from '../../core/helpers.js';
@@ -78,6 +78,7 @@ function* helpAboard(riders, standZ, seatOf) {
   yield untilStill(...riders);
   for (const [i, rider] of riders.entries()) {
     const seat = seatOf(i);
+    comeWithinReach(rider, seat.x, standZ);
     rider.free = true;
     rider.leap(seat.x, seat.y, seat.z);
     yield seconds(0.3);
@@ -300,6 +301,7 @@ export function* rideCarousel(pet) {
           CAROUSEL.deckHeight,
           edgeZ - 0.12,
         );
+      comeWithinReach(rider, spot.x, ZOO.backZ + 0.3);
       rider.free = true;
       rider.leap(spot.x, spot.y, spot.z);
       yield seconds(0.35);

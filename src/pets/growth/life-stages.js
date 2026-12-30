@@ -1,15 +1,7 @@
 /**
  * Growing up
  */
-import {
-  ADULT_FROM_MONTHS,
-  DEFAULT_AGE_MONTHS,
-  MAX_SENIOR_STEPS,
-  MONTHS_PER_SENIOR_STEP,
-  SENIOR_FROM_MONTHS,
-  STAGE,
-  YOUNG_FROM_MONTHS,
-} from '../../config/growth.js';
+import { ADULT_FROM_MONTHS, DEFAULT_AGE_MONTHS, MAX_SENIOR_STEPS, MONTHS_PER_SENIOR_STEP, SENIOR_FROM_MONTHS, STAGE, YOUNG_FROM_MONTHS } from '../../config/growth.js';
 import { clamp, lerp } from '../../core/helpers.js';
 import { STAGE_PROPORTIONS } from '../body/body-builder.js';
 import { BREEDS } from '../breeds/base-breeds.js';

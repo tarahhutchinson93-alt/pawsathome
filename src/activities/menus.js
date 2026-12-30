@@ -133,6 +133,11 @@ const ACTIVITY_MENUS = {
   ],
 
   bistro: [
+    ['chello', 'Say hello to Toffee'],
+    ['cstory', 'Story time'],
+    ['ctoast', 'Toast biscuits by the fire'],
+    ['cdecor', 'Decorate a pupcake'],
+    ['ctuck', 'Blanket cuddle'],
     ['corder', 'Order something'],
     ['cfriend', 'Make a new friend'],
     ['cshake', 'Share a milkshake'],

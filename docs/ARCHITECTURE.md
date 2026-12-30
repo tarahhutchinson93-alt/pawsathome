@@ -95,6 +95,14 @@ Add an entry to the matching list in `src/house/more-room-styles.js`. It shows u
 
 Add a line to `CAFE_MENU` or `CAFE_REGULARS` in `src/config/cafe.js`.
 
+### A book at the café
+
+Add an entry to `CAFE_STORIES` in `src/config/cafe-stories.js`. A new picture goes in `SCENES` in `src/outings/cafe/cozy-models.js`.
+
+### Scenery with many small parts
+
+Put everything that never moves in one group and pass it to `mergeScenery` (`src/engine/merge-scenery.js`). It becomes a few big meshes, which is much lighter for phones.
+
 ### A zoo exhibit
 
 Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. The line the train follows is in `railway.js`: add a bend or a hump to `BENDS`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
