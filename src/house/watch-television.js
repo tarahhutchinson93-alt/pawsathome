@@ -2,7 +2,7 @@ import { sound } from '../audio/sound-effects.js';
 import { randomBetween, vec3 } from '../core/helpers.js';
 import { chance, seconds } from '../core/units.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, pokeItem, screenMaterial, worldPoint } from './smart-furniture.js';
+import { isStillUsing, pokeItem, standInFrontOf, worldPoint } from './smart-furniture.js';
 import { angleTo, chatter, setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { holdPose } from '../scripting/script-runner.js';
@@ -11,7 +11,7 @@ import { clock } from '../state/clock.js';
 export function* watchTelevision(pet, it) {
   const u = it.o.userData.tv;
   const c = careOf(pet.data);
-  yield screenMaterial(pet, it, randomBetween(0.3, -0.3), it.F.d / 2 + 0.8);
+  yield standInFrontOf(pet, it, randomBetween(0.3, -0.3), it.F.d / 2 + 0.8);
   const yw = () => angleTo(pet, it.o.position);
   u.on = clock.now + 16;
   holdPose(pet, 'sit', yw(), worldPoint(it, 1));

@@ -1,3 +1,4 @@
+import { setup as setupRoomFurniture } from '../house/furniture/index.js';
 import { setup as setupHelpers } from '../core/helpers.js';
 import { setup as setupMaterials } from '../engine/materials.js';
 import { setup as setupBaseItems } from '../wardrobe/base-items.js';
@@ -148,5 +149,6 @@ export const FEATURES = [
   setupShareButton,
   setupOutingAutonomy,
   setupBeach,
+  setupRoomFurniture,
   setupBootstrap,
 ];

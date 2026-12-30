@@ -105,6 +105,7 @@ export function updateCameraDrift(dt) {
 }
 
 export function toggleOverview() {
+  session.isMovingBowls = false;
   const w = view.zoom > maxZoom() * 0.7;
   view.mode = w ? 0 : 2;
   view.zoom = w ? 1 : maxZoom();

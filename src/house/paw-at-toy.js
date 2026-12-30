@@ -4,7 +4,7 @@ import { seconds } from '../core/units.js';
 import { emitParticles } from '../engine/particles.js';
 import { camera3d } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
-import { TV_CHANNELS, TV_SONG, isStillUsing, screenMaterial } from './smart-furniture.js';
+import { TV_CHANNELS, TV_SONG, isStillUsing, standInFrontOf } from './smart-furniture.js';
 import { setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { angleToCamera } from '../pets/personality/persona-habits.js';
@@ -14,7 +14,7 @@ export function* pawAtToy(pet, it) {
   const u = it.o.userData.keys;
   const yw = it.o.rotation.y + Math.PI;
   const c = careOf(pet.data);
-  yield screenMaterial(pet, it, 0, it.F.d / 2 + 0.4);
+  yield standInFrontOf(pet, it, 0, it.F.d / 2 + 0.4);
   setStatus(pet, 'playing the piano');
   const pro = (pet.data.pno = (pet.data.pno || 0) + 1) > 5;
   const S1 = pro

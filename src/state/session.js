@@ -12,4 +12,7 @@ export const session = {
   roomKey: 'living',
   outingKey: 'yard',
   isMuted: 0,
+  isTreatShelfOpen: false,
+  /** Zoomed out to drag bowls about: name tags are hidden and pets don't get in the way. */
+  isMovingBowls: false,
 };

@@ -48,6 +48,9 @@ export const CAMERA = {
     height: 6.6,
     stackedShift: 0.3,
     stackedDistance: 1.3,
+    /** Pinch, scroll or the See all button: from normal up to the whole room, seen from above. */
+    zoom: { closest: 0.55, wholeRoom: 2.2 },
+    wholeRoom: { sideMargin: 0.9, depthMargin: 1.6, heightRatio: 1.5, frontZ: 2.9, panelShare: 0.17 },
     walls: { targetY: 2.15, height: 1.1, sidePanel: 8.2, stacked: 10.5, distancePerExtraWidth: 0.8 },
   },
 

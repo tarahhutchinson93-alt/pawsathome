@@ -5,7 +5,7 @@ import { chance, seconds } from '../core/units.js';
 import { emitParticles } from '../engine/particles.js';
 import { camera3d, scene } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, screenMaterial } from './smart-furniture.js';
+import { isStillUsing, standInFrontOf } from './smart-furniture.js';
 import { angleTo, setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { angleToCamera } from '../pets/personality/persona-habits.js';
@@ -15,7 +15,7 @@ import { clock } from '../state/clock.js';
 export function* useBubbleMachine(pet, it) {
   const u = it.o.userData;
   const c = careOf(pet.data);
-  yield screenMaterial(pet, it, 0.2, it.F.d / 2 + 1);
+  yield standInFrontOf(pet, it, 0.2, it.F.d / 2 + 1);
   u.bub = clock.now + 9;
   setStatus(pet, c.blind ? 'feeling the bubbles tickle' : 'popping bubbles');
   const N = [];

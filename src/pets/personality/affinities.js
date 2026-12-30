@@ -7,6 +7,7 @@ import { chance, seconds } from '../../core/units.js';
 import { emitParticles } from '../../engine/particles.js';
 import { camera3d } from '../../engine/renderer.js';
 import { say } from '../../game/session.js';
+import { bowlPosition } from '../../house/bowls.js';
 import { freeCell } from '../../house/pathfinding.js';
 import { angleTo } from '../behavior/furniture-use.js';
 import { seniorAmount } from '../growth/life-stages.js';
@@ -14,7 +15,6 @@ import { angleToCamera } from './persona-habits.js';
 import { hasPersonality } from './personas.js';
 import { quirk } from './quirks.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
-import { props } from '../../state/props.js';
 import { session } from '../../state/session.js';
 
 export const PERSONALITY_DEPTH = {
@@ -317,7 +317,7 @@ function* prelude(pet, at) {
       yield seconds(0.5);
     }
   } else if (hasPersonality(pet, 'foodie')) {
-    holdPose(pet, 'sit', angleTo(pet, props.bowls.position), props.bowls.position);
+    holdPose(pet, 'sit', angleTo(pet, bowlPosition('food')), bowlPosition('food'));
     yield seconds(1);
     pet.wantYaw = angleToCamera(pet);
     pet.look = camera3d.position;

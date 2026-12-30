@@ -80,7 +80,9 @@ export function roundedBox(w, h, d, r, m, x = 0, y = 0, z = 0) {
 
 export const group = (...o) => {
   const g = new THREE.Group();
-  g.add(...o);
+  if (o.length) {
+    g.add(...o);
+  }
   return g;
 };
 

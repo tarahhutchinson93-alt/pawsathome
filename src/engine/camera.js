@@ -153,6 +153,31 @@ function frameCloset(shot) {
   makeRoomForPanel(shot, 'closet', closet.stackedShift);
 }
 
+/** 0 while decorating up close, 1 when zoomed out to the whole room. */
+export function wholeRoomAmount() {
+  if (session.mode !== 'decor') return 0;
+  return clamp((view.zoom - 1) / (CAMERA.decorate.zoom.wholeRoom - 1), 0, 1);
+}
+
+/** Eases from the current framing to one that fits every wall. The panel is folded away by then. */
+function frameWholeRoom(shot, amount) {
+  if (!amount) return;
+  const { wholeRoom } = CAMERA.decorate;
+  const slope = Math.tan(camera3d.fov * HALF_DEGREE);
+  const roomDepth = wholeRoom.frontZ - roomState.backZ;
+  const toFitWidth = (roomState.halfWidth + wholeRoom.sideMargin) / (slope * camera3d.aspect);
+  const toFitDepth = (roomDepth / 2 + wholeRoom.depthMargin) / slope;
+  const reach = Math.max(toFitWidth, toFitDepth);
+  const flat = Math.hypot(1, wholeRoom.heightRatio);
+  shot.distance = lerp(shot.distance, reach / flat, amount);
+  shot.height = lerp(shot.height, (reach * wholeRoom.heightRatio) / flat, amount);
+  shot.targetX = lerp(shot.targetX, 0, amount);
+  shot.targetY = lerp(shot.targetY, 0, amount);
+  shot.targetZ = lerp(shot.targetZ, (wholeRoom.frontZ + roomState.backZ) / 2, amount);
+  shot.shiftX = lerp(shot.shiftX, 0, amount);
+  shot.shiftY = lerp(shot.shiftY, shot.hasSidePanel ? 0 : view.height * wholeRoom.panelShare, amount);
+}
+
 const WALL_TABS = ['wall', 'win', 'more'];
 
 function frameDecorating(shot) {
@@ -176,6 +201,10 @@ function frameDecorating(shot) {
     shot.distance =
       (shot.hasSidePanel ? walls.sidePanel : walls.stacked) + extraWidth * walls.distancePerExtraWidth;
   }
+  const closeness = Math.min(view.zoom, 1);
+  shot.distance *= closeness;
+  shot.height *= closeness;
+  frameWholeRoom(shot, wholeRoomAmount());
 }
 
 /** Follows the selected pet, closer for petting and tricks, wider when two pets share a scene. */

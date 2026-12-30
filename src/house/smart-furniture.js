@@ -186,7 +186,7 @@ export const pointBehindItem = (p, it, x, z) => {
 
 export const angleToPoint = (p, it) => angleTo(p, it.o.position);
 
-export const screenMaterial = (p, it, x, z) => {
+export const standInFrontOf = (p, it, x, z) => {
   const q = approach(it, x != null ? [x, z] : undefined);
   walkTo(p, q[0], q[1]);
   return untilStill(p);

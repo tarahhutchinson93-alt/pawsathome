@@ -4,7 +4,7 @@ import { chance, seconds } from '../core/units.js';
 import { emitParticles } from '../engine/particles.js';
 import { changeNeed, say } from '../game/session.js';
 import { freeCell, hasClearLine, walkableBounds } from './pathfinding.js';
-import { isStillUsing, screenMaterial } from './smart-furniture.js';
+import { isStillUsing, standInFrontOf } from './smart-furniture.js';
 import { angleTo, approach, climbOff, setStatus } from '../pets/behavior/furniture-use.js';
 import { hasPersonality } from '../pets/personality/personas.js';
 import { holdPose } from '../scripting/script-runner.js';
@@ -53,7 +53,7 @@ export function* rideVacuum(pet, it) {
     }
   };
   try {
-    yield screenMaterial(pet, it, 0, it.F.d / 2 + 0.45);
+    yield standInFrontOf(pet, it, 0, it.F.d / 2 + 0.45);
     sound.tone(420, 620, 0.2, 'triangle', 0.12);
     const s = pet.root.scale.x * pet.model.H < 0.5;
     if (pet.model.cat || (s && hasPersonality(pet, 'playful', 'brave', 'curious', 'mischief'))) {

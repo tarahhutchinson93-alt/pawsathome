@@ -2,6 +2,7 @@
  * See the whole place, with a name on everything
  */
 import { sound } from '../audio/sound-effects.js';
+import { CAMERA } from '../config/camera.js';
 import { isNarrowScreen } from '../config/layout.js';
 import { byId, clamp, vec3 } from '../core/helpers.js';
 import { HALF_DEGREE } from '../core/units.js';
@@ -50,6 +51,9 @@ export let nameKey = '';
 export function zoomMax() {
   if (!camera3d || !view.width) {
     return 3.1;
+  }
+  if (session.mode === 'decor') {
+    return CAMERA.decorate.zoom.wholeRoom;
   }
   const B = session.mode === 'play' ? walkableBounds() : null;
   if (!B) {
@@ -123,6 +127,7 @@ export function namesStep(dt) {
     view.overviewAmount > 0.6 &&
     session.selectedPet &&
     !session.gameButtons &&
+    !session.isMovingBowls &&
     session.mode === 'play' &&
     !document.querySelector('.dlg:not([hidden])') &&
     byId('gdn').hidden;
@@ -254,3 +259,8 @@ export function setup() {
       },
   );
 }
+
+const MOSTLY_ZOOMED_OUT = 0.5;
+
+/** True once the player is zoomed out far enough to see the whole room or place. */
+export const isSeeingWholePlace = () => view.overviewAmount > MOSTLY_ZOOMED_OUT;

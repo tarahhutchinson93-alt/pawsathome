@@ -2,7 +2,7 @@ import { sound } from '../audio/sound-effects.js';
 import { seconds } from '../core/units.js';
 import { camera3d } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, pokeItem, screenMaterial, worldPoint } from './smart-furniture.js';
+import { isStillUsing, pokeItem, standInFrontOf, worldPoint } from './smart-furniture.js';
 import { angleTo, approach, setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { hasPersonality } from '../pets/personality/personas.js';
@@ -12,7 +12,7 @@ export function* lookInMirror(pet, it) {
   const c = careOf(pet.data);
   {
     const s = (camera3d.position.x - it.o.position.x) * Math.cos(it.o.rotation.y) > 0 ? -1 : 1;
-    yield screenMaterial(pet, it, s * 0.52, it.F.d / 2 + 0.45);
+    yield standInFrontOf(pet, it, s * 0.52, it.F.d / 2 + 0.45);
   }
   const yw = angleTo(pet, it.o.position);
   if (c.blind) {

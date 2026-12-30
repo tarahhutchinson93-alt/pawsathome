@@ -4,7 +4,7 @@ import { PI, seconds } from '../core/units.js';
 import { scene } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
 import { freeCell, walkableBounds } from './pathfinding.js';
-import { isStillUsing, pokeItem, screenMaterial, worldPoint } from './smart-furniture.js';
+import { isStillUsing, pokeItem, standInFrontOf, worldPoint } from './smart-furniture.js';
 import { angleTo, approach, mouthAt, setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { holdPose, untilStill, walkTo } from '../scripting/script-runner.js';
@@ -14,7 +14,7 @@ export function* diveInLaundry(pet, it) {
   const b = it.o.userData.lb;
   const h0 = b.position.clone();
   const c = careOf(pet.data);
-  yield screenMaterial(pet, it, -0.5, it.F.d / 2 + 0.45);
+  yield standInFrontOf(pet, it, -0.5, it.F.d / 2 + 0.45);
   setStatus(pet, 'waiting for the pop');
   holdPose(pet, pet.model.cat ? 'crouch' : 'bow', angleTo(pet, it.o.position), worldPoint(it, 0.4));
   pet.wiggleTimer = 1;

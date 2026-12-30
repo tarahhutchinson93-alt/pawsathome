@@ -2,8 +2,8 @@
  * Finding a way round the furniture
  */
 import { clamp, lerp } from '../core/helpers.js';
+import { bowlObstacles, placeBowls } from './bowls.js';
 import { OUTINGS } from '../outings/destinations.js';
-import { props } from '../state/props.js';
 import { roomState } from '../state/room-state.js';
 import { session } from '../state/session.js';
 
@@ -20,35 +20,40 @@ export const walkableBounds = () =>
         z1: 2.4,
       };
 
+/** How far pets keep from the edge of things. */
+const PET_CLEARANCE = 0.22;
+
+/** Everything solid here except the bowls, as x, z, turn, width, depth. */
+export function furnitureObstacles() {
+  if (session.place === 'yard') return OUTINGS[session.outingKey].obs;
+  return roomState.items
+    .filter((item) => !item.F.flat)
+    .map((item) => [item.o.position.x, item.o.position.z, item.o.rotation.y, item.F.w, item.F.d]);
+}
+
+export function isInsideObstacle(obstacles, x, z, margin) {
+  return obstacles.some(([centerX, centerZ, turn, width, depth]) => {
+    const dx = x - centerX;
+    const dz = z - centerZ;
+    const alongWidth = dx * Math.cos(turn) - dz * Math.sin(turn);
+    const alongDepth = dx * Math.sin(turn) + dz * Math.cos(turn);
+    return Math.abs(alongWidth) < width / 2 + margin && Math.abs(alongDepth) < depth / 2 + margin;
+  });
+}
+
 export function buildNavGrid() {
   const b = walkableBounds();
   const nx = Math.round((b.x1 - b.x0) / NAV_CELL_SIZE) + 1;
   const nz = Math.round((b.z1 - b.z0) / NAV_CELL_SIZE) + 1;
   const g = new Uint8Array(nx * nz);
-  const R0 = [];
-  if (session.place === 'yard') {
-    R0.push(...OUTINGS[session.outingKey].obs);
-  } else {
-    for (const it of roomState.items) {
-      if (!it.F.flat) {
-        R0.push([it.o.position.x, it.o.position.z, it.o.rotation.y, it.F.w, it.F.d]);
-      }
-    }
-  }
-  R0.push([props.bowls.position.x - 0.34, props.bowls.position.z, 0, 1.1, 0.3]);
+  placeBowls();
+  const obstacles = [...furnitureObstacles(), ...bowlObstacles()];
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) {
       const x = b.x0 + i * NAV_CELL_SIZE;
       const z = b.z0 + j * NAV_CELL_SIZE;
-      for (const [a, c, r, w, d] of R0) {
-        const dx = x - a;
-        const dz = z - c;
-        const lx = dx * Math.cos(r) - dz * Math.sin(r);
-        const lz = dx * Math.sin(r) + dz * Math.cos(r);
-        if (Math.abs(lx) < w / 2 + 0.22 && Math.abs(lz) < d / 2 + 0.22) {
-          g[i + j * nx] = 1;
-          break;
-        }
+      if (isInsideObstacle(obstacles, x, z, PET_CLEARANCE)) {
+        g[i + j * nx] = 1;
       }
     }
   }

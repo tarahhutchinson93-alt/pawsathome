@@ -23,6 +23,7 @@ import {
   openDecor,
   storeItemPosition,
   stowItem,
+  toggleWholeRoom,
   turnItem,
 } from '../house/decorating.js';
 import { buildRoom, createDressing, defaultHome, redrawView } from '../house/room-builder.js';
@@ -155,6 +156,7 @@ export function setup() {
   };
   byId('dX').innerHTML = byId('mapX').innerHTML = byId('cX').innerHTML = svgIcon(ICONS.x);
   byId('dX').onclick = closeDecor;
+  byId('dZoom').onclick = toggleWholeRoom;
   byId('dTurn').onclick = turnItem;
   byId('dStow').onclick = stowItem;
   byId('callB').onclick = callAll;

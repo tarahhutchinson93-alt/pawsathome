@@ -7,6 +7,7 @@ import { chance, seconds } from '../../core/units.js';
 import { emitParticles } from '../../engine/particles.js';
 import { camera3d } from '../../engine/renderer.js';
 import { changeNeed, say } from '../../game/session.js';
+import { distanceToNearestBowl, spotAtBowl } from '../../house/bowls.js';
 import { blocked, freeCell, walkableBounds } from '../../house/pathfinding.js';
 import { currentPlaceKey, doorAt, petsHere } from '../../house/travel.js';
 import { clearYaw } from './decisions.js';
@@ -22,7 +23,6 @@ import { noticeQuirk, quirk } from '../personality/quirks.js';
 import { noseReach } from '../social/together.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
-import { props } from '../../state/props.js';
 
 export /* somewhere with room to sprawl: not in the bowls, not on a friend */
 function sprawl(p, rx = 1.6, rz = 0.9) {
@@ -33,12 +33,7 @@ function sprawl(p, rx = 1.6, rz = 0.9) {
       clamp(p.pos.x + (i ? randomBetween(rx, -rx) : 0), walkableBounds().x0 + 0.5, walkableBounds().x1 - 0.5),
       clamp(p.pos.z + (i ? randomBetween(rz, -rz) : 0), walkableBounds().z0 + 0.4, 1.8),
     );
-    let s = Math.min(
-      1.2,
-      props.bowls.visible
-        ? Math.hypot(q[0] - props.bowls.position.x + 0.34, q[1] - props.bowls.position.z)
-        : 9,
-    );
+    let s = Math.min(1.2, distanceToNearestBowl(q[0], q[1]));
     for (const o of petsHere()) {
       if (o !== p) {
         s = Math.min(s, Math.hypot(q[0] - o.pos.x, q[1] - o.pos.z));
@@ -318,15 +313,14 @@ const moreSoloHabits = {
     yield seconds(3);
   },
   *bowlcheck(pet) {
-    const x = props.bowls.position.x;
-    const z = props.bowls.position.z;
-    walkTo(pet, x, z - noseReach(pet) - 0.2);
+    const { x, z, angle } = spotAtBowl('food', noseReach(pet) + 0.2);
+    walkTo(pet, x, z);
     yield untilStill(pet);
     setStatus(pet, 'checking the bowl again');
-    holdPose(pet, 'sniff', 0);
+    holdPose(pet, 'sniff', angle);
     yield seconds(1);
     for (let i = 0; i < 2; i++) {
-      holdPose(pet, 'five', 0);
+      holdPose(pet, 'five', angle);
       yield seconds(0.35);
       sound.tone(1500, 1300, 0.12, 'triangle', 0.12);
       holdPose(pet, 'sit', 0, camera3d.position);

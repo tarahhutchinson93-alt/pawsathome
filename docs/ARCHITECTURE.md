@@ -70,6 +70,14 @@ updateCritters.extend(
 
 Call `addHat`, `addShoes` or `addItem` in the matching file in `src/wardrobe`: a unique id, the name, the price, the color choices, and a function that builds the model.
 
+### Furniture
+
+Add an entry to the file for its room in `src/house/furniture/`. One entry holds everything: the name, price and colors, which rooms suggest it, `build` for how it looks, and `use` for what a pet does with it. `define-furniture.js` lists every field, and `furniture-kit.js` has the common steps, such as walking up to it or tapping it with a paw.
+
+### A treat
+
+Add a line to `src/config/treats.js`.
+
 ### A breed
 
 Add an entry to `src/pets/breeds/more-breeds.js`. Its height goes in `real-heights.js`, its weight in `src/pets/growth/life-stages.js`, and its habits in `src/pets/personality/breed-drives.js`.

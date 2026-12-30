@@ -101,6 +101,54 @@ try {
     console.log(`${place}: ${played} activities`);
   }
 
+  const furniture = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [
+      { ROOM_FURNITURE },
+      { visitPlace },
+      { createFurnitureItem },
+      { roomState },
+      { buildNavGrid },
+      { useItem },
+      { stepGame },
+      { stopAll },
+      { pets },
+    ] = await Promise.all(
+      [
+        'house/furniture/index',
+        'house/travel',
+        'house/room-builder',
+        'state/room-state',
+        'house/pathfinding',
+        'pets/behavior/furniture-use',
+        'engine/game-loop',
+        'scripting/script-runner',
+        'game/session',
+      ].map(load),
+    );
+    visitPlace('living');
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const { roomGroup } = await load('engine/renderer');
+    for (const { key } of ROOM_FURNITURE) {
+      for (const pet of pets.filter((candidate) => !candidate.isVisitor)) {
+        stopAll();
+        roomState.items.forEach((item) => roomGroup.remove(item.o));
+        const item = createFurnitureItem([key, 2.6, -1.4, 0, 0]);
+        roomState.items = [item];
+        roomGroup.add(item.o);
+        buildNavGrid();
+        pet.loc = 'living';
+        pet.pos.set(0, 0, 1);
+        pet.set('idle');
+        useItem(pet, item);
+        for (let elapsed = 0; pet.script && elapsed < 90; elapsed += 1 / 30) stepGame(1 / 30);
+        if (pet.script) throw new Error(`${pet.data.name} never finished with "${key}"`);
+      }
+    }
+    return ROOM_FURNITURE.length;
+  });
+  console.log(`furniture: ${furniture} pieces`);
+
   await page.evaluate(async () => {
     const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);
     savedGame.coins = 1234;

@@ -9,6 +9,7 @@ import { visitor } from '../../creatures/visitors.js';
 import { emitParticles } from '../../engine/particles.js';
 import { camera3d } from '../../engine/renderer.js';
 import { changeNeed, say } from '../../game/session.js';
+import { bowlPosition } from '../../house/bowls.js';
 import { currentPlaceKey, leavePlace } from '../../house/travel.js';
 import { clearYaw, stageNow } from '../behavior/decisions.js';
 import { SOLO_HABITS, angleTo, playSolo, setStatus, useItem } from '../behavior/furniture-use.js';
@@ -25,7 +26,6 @@ import { stealSock } from './steal-sock.js';
 import { stickAlone } from './stick-alone.js';
 import { holdPose, untilStill, walkTo } from '../../scripting/script-runner.js';
 import { clock } from '../../state/clock.js';
-import { props } from '../../state/props.js';
 import { roomState } from '../../state/room-state.js';
 import { season } from '../../state/season.js';
 import { session } from '../../state/session.js';
@@ -125,12 +125,12 @@ const moreSoloHabits = {
   guard: guardAlone,
   inspect: inspectAlone,
   *begf(pet) {
-    const w = freeSpot(pet, props.bowls.position.x + 0.75, props.bowls.position.z + 0.35);
+    const w = freeSpot(pet, bowlPosition('food').x + 0.75, bowlPosition('food').z + 0.35);
     walkTo(pet, w[0], w[1]);
     yield untilStill(pet);
     setStatus(pet, 'hoping for a snack');
     for (let i = 0; i < 3; i++) {
-      holdPose(pet, 'sniff', angleTo(pet, props.bowls.position));
+      holdPose(pet, 'sniff', angleTo(pet, bowlPosition('food')));
       yield seconds(0.9);
       holdPose(pet, pet.model.cat ? 'sit' : 'beg', angleToCamera(pet), camera3d.position);
       pet.open(0.3);

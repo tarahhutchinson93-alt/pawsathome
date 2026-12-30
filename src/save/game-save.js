@@ -51,6 +51,7 @@ export const savedGame = {
   mus: 1,
   yd: {},
   fm: {},
+  bowlSpots: {},
 };
 
 export const isValidSave = (o) =>

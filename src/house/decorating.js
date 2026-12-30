@@ -3,11 +3,16 @@
  */
 import * as THREE from 'three';
 import { sound } from '../audio/sound-effects.js';
+import { BOWLS } from '../config/bowls.js';
+import { CAMERA } from '../config/camera.js';
 import { byId, clamp, color, vec3 } from '../core/helpers.js';
+import { wholeRoomAmount } from '../engine/camera.js';
 import { canvas, roomGroup, scene } from '../engine/renderer.js';
 import { showHome } from '../game/scenes.js';
 import { pets, raycaster, say } from '../game/session.js';
+import { bowlObstacles } from './bowls.js';
 import { FURNITURE } from './furniture-catalog.js';
+import { suitsRoom } from './furniture/define-furniture.js';
 import { openGarden } from './garden-customizer.js';
 import { buildNavGrid, freeCell } from './pathfinding.js';
 import {
@@ -30,12 +35,14 @@ import { localPoint, stopAll } from '../scripting/script-runner.js';
 import { clock } from '../state/clock.js';
 import { decorator } from '../state/decorator.js';
 import { graphics } from '../state/graphics.js';
+import { pointer } from '../state/pointer.js';
 import { props } from '../state/props.js';
 import { roomState } from '../state/room-state.js';
 import { session } from '../state/session.js';
 import { view } from '../state/view.js';
 import { thumbnailCache } from '../ui/closet.js';
 import { createElement } from '../ui/hud.js';
+import { zoomIcon } from '../ui/icons.js';
 import { chipRow, sectionHeading } from '../wardrobe/design-studio.js';
 
 export const ownedCount = (k) => savedGame.store[k] || 0;
@@ -76,21 +83,10 @@ export function canPlace(it) {
   }
   for (const q of [
     ...roomState.items,
-    {
-      F: {
-        w: 1.25,
-        d: 0.62,
-      },
-      o: {
-        position: {
-          x: props.bowls.position.x - 0.34,
-          z: props.bowls.position.z,
-        },
-        rotation: {
-          y: 0,
-        },
-      },
-    },
+    ...bowlObstacles().map(([x, z]) => ({
+      F: { w: BOWLS.radius * 2, d: BOWLS.radius * 2 },
+      o: { position: { x, z }, rotation: { y: 0 } },
+    })),
   ]) {
     if (q === it || q.F.flat) {
       continue;
@@ -152,6 +148,27 @@ export function storeItemPosition(it) {
   it.ok = it.a.slice(1, 4);
 }
 
+let zoomBeforeDecorating = 1;
+
+export const isSeeingWholeRoom = () => wholeRoomAmount() > 0.5;
+
+export function toggleWholeRoom() {
+  view.zoom = isSeeingWholeRoom() ? 1 : CAMERA.decorate.zoom.wholeRoom;
+  pointer.panDistance = 0;
+  sound.pop();
+}
+
+/** Keeps the See all button and the folded-away list in step with pinching and scrolling. */
+export function updateDecorPanel() {
+  const isWhole = isSeeingWholeRoom();
+  const panel = byId('decor');
+  const button = byId('dZoom');
+  if (session.mode !== 'decor' || (button.dataset.whole === String(isWhole) && button.textContent)) return;
+  button.dataset.whole = String(isWhole);
+  button.innerHTML = zoomIcon(isWhole) + `<span>${isWhole ? 'Closer' : 'Whole room'}</span>`;
+  panel.classList.toggle('folded', isWhole);
+}
+
 export function openDecor() {
   if (!pets.length) {
     return;
@@ -166,6 +183,9 @@ export function openDecor() {
     return openGarden();
   }
   session.mode = 'decor';
+  zoomBeforeDecorating = view.zoom;
+  view.zoom = 1;
+  pointer.panDistance = 0;
   props.ball.on = false;
   props.ball.o.visible = props.wand.visible = false;
   props.bowls.visible = true;
@@ -191,6 +211,7 @@ export function closeDecor() {
     pet.pos.set(c[0], 0, c[1]);
     pet.ground();
   }
+  view.zoom = zoomBeforeDecorating;
   showHome();
   saveGame();
   say('Lovely. The pets are coming to inspect it.');
@@ -381,6 +402,45 @@ export function furnThumb() {
   scene.fog = fg;
 }
 
+const SHELVES = [
+  ['room', 'For this room'],
+  ['all', 'Everything'],
+  ['mine', 'In storage'],
+];
+
+function furnitureShown() {
+  const everything = Object.entries(FURNITURE);
+  if (decorator.shelf === 'mine') return everything.filter(([key]) => ownedCount(key));
+  if (decorator.shelf === 'room') {
+    const madeForRooms = ([, piece]) => (piece.rooms ? 1 : 0);
+    return everything
+      .filter(([key]) => suitsRoom(key, session.roomKey))
+      .sort((a, b) => madeForRooms(b) - madeForRooms(a));
+  }
+  return everything;
+}
+
+function shelfPicker() {
+  const row = createElement('div');
+  row.className = 'chips wide';
+  row.append(
+    ...SHELVES.map(([key, label]) =>
+      createElement(
+        'button',
+        label,
+        () => {
+          decorator.shelf = key;
+          sound.pop();
+          drawDecor();
+          byId('dItems').scrollTop = 0;
+        },
+        decorator.shelf === key,
+      ),
+    ),
+  );
+  return row;
+}
+
 export function drawDecor() {
   const h = currentHome();
   const L = byId('dItems');
@@ -438,7 +498,7 @@ export function drawDecor() {
   };
   let A = [];
   if (decorator.tab === 'furn') {
-    A = Object.entries(FURNITURE).map(([k, F]) => {
+    A = furnitureShown().map(([k, F]) => {
       const n = ownedCount(k);
       const b = createElement('button', null, () => addFurn(k));
       const c = document.createElement('canvas');
@@ -454,6 +514,7 @@ export function drawDecor() {
       b.id = 'df-' + k;
       return b;
     });
+    A.unshift(shelfPicker());
   }
   if (decorator.tab === 'wall') {
     A = [

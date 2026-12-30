@@ -6,6 +6,7 @@ import { matte } from '../engine/materials.js';
 import { canvasTexture, scene } from '../engine/renderer.js';
 import { cylinder, group, sphere, torus } from '../engine/shapes.js';
 import { pets } from './session.js';
+import { placeBowls } from '../house/bowls.js';
 import { isOutdoors } from '../house/travel.js';
 import { guests } from '../outings/destinations.js';
 import { showBowls } from '../pets/behavior/decisions.js';
@@ -88,7 +89,7 @@ export function createProps() {
   props.wand.visible = false;
   scene.add(props.wand);
   props.bowls = new THREE.Group();
-  const mk = (c, x) => {
+  const mk = (c) => {
     const g = group(
       cylinder(0.22, 0.27, 0.13, matte(c), 0, 0.065, 0, 32),
       torus(0.215, 0.028, matte(c), 0, 0.13, 0),
@@ -96,7 +97,6 @@ export function createProps() {
     g.children[1].rotation.x = HALF_PI;
     const f = cylinder(0.195, 0.195, 0.05, matte('#a8683b'), 0, 0.115, 0, 28);
     g.add(f);
-    g.position.x = x;
     g.userData.f = f;
     g.traverse((m) => {
       m.castShadow = m.receiveShadow = true;
@@ -104,8 +104,8 @@ export function createProps() {
     props.bowls.add(g);
     return g;
   };
-  props.bowls.F = mk('#e8725a', 0);
-  props.bowls.W = mk('#4a9fb8', -0.68);
+  props.bowls.F = mk('#e8725a');
+  props.bowls.W = mk('#4a9fb8');
   props.bowls.K = [];
   for (let i = 0; i < 14; i++) {
     const k = sphere(
@@ -122,7 +122,7 @@ export function createProps() {
     props.bowls.F.add(k);
     props.bowls.K.push(k);
   }
-  props.bowls.position.set(-1.75, 0, 1.15);
+  placeBowls();
   scene.add(props.bowls);
   props.tub = new THREE.Group();
   const t1 = new THREE.Mesh(

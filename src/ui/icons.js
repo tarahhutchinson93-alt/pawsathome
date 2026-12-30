@@ -21,3 +21,9 @@ export const ICONS = {
   r: '<path d="M9 5l7 7-7 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
+
+/** A magnifying glass: minus to see more, plus to come closer. */
+export const zoomIcon = (isZoomedOut) =>
+  svgIcon(
+    `<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.300 15.300L20 20M7.500 10.500h6${isZoomedOut ? 'M10.500 7.500v6' : ''}"/>`,
+  );

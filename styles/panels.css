@@ -1441,3 +1441,30 @@
     font-size: 20px;
   }
 }
+
+/* decorating: see the whole room */
+#decor .money {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#dZoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+#dZoom svg {
+  width: 20px;
+  height: 20px;
+}
+#decor.folded #dTabs,
+#decor.folded #dItems {
+  display: none;
+}
+#decor.folded {
+  height: auto;
+  min-height: 0;
+  top: auto;
+}

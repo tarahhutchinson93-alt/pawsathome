@@ -16,9 +16,11 @@ const SOURCE = new URL('../src/', import.meta.url);
 const SELF_EXPLANATORY = new Set([0, 1, 2]);
 const EXEMPT_FOLDERS = new Set(['config']);
 const DRAWING_CALLS =
-  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween)$/;
+  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop)$/;
 
 const isNamed = (path) =>
+  // a furniture model is a drawing: its coordinates are the drawing
+  (path.isObjectMethod() && path.node.key.name === 'build') ||
   path.isObjectProperty() ||
   path.isNewExpression() ||
   (path.isVariableDeclarator() && /^[A-Z][A-Z0-9_]+$/.test(path.node.id.name ?? '')) ||

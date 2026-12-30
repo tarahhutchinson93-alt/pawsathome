@@ -9,6 +9,7 @@ import { emitParticles } from '../../engine/particles.js';
 import { earnCoins } from '../../game/coins.js';
 import { changeNeed, say } from '../../game/session.js';
 import { fillBowl } from '../../game/spawning.js';
+import { bowlMesh, spotAtBowl } from '../../house/bowls.js';
 import { showBowls } from '../behavior/decisions.js';
 import { discoverFavorite } from '../personality/nature.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
@@ -18,10 +19,11 @@ import { props } from '../../state/props.js';
 import { session } from '../../state/session.js';
 import { updateHud } from '../../ui/hud.js';
 
+/** Meals for the bowl: name, price, food, joy, color. Treats are given by hand now, see config/treats.js. */
 export const FOODS = [
   ['Crunchy kibble', 0, 30, 2, '#b3713c'],
   ['Salmon dinner', 5, 55, 10, '#f08f74'],
-  ['Biscuit treat', 2, 12, 14, '#e8b765'],
+  Object.assign(['Biscuit treat', 2, 12, 14, '#e8b765'], { isTreat: true }),
 ];
 
 export function feedPet(i) {
@@ -110,12 +112,13 @@ export const drinkWater = extensible(function () {
 });
 
 export function eatFromBowl(pet, b, done, prog, bite, quiet) {
-  const w = b.getWorldPosition(vec3(0, 0, 0));
-  const off = (pet.model.hc[2] + pet.model.hs * 0.9) * pet.root.scale.x;
-  pet.go(w.x, w.z - off - 0.32, !quiet, () => {
-    pet.go(w.x, w.z - off, false, () => {
-      pet.wantYaw = 0;
-      pet.nudge(w.x, w.z - off, 0.45);
+  const reach = (pet.model.hc[2] + pet.model.hs * 0.9) * pet.root.scale.x;
+  const { x, z, angle } = spotAtBowl(b === bowlMesh('food') ? 'food' : 'water', reach);
+  const stepBack = 0.32;
+  pet.go(x - Math.sin(angle) * stepBack, z - Math.cos(angle) * stepBack, !quiet, () => {
+    pet.go(x, z, false, () => {
+      pet.wantYaw = angle;
+      pet.nudge(x, z, 0.45);
       pet.activity = 'eat';
       pet.pose = 'eat';
       pet.t = 3.4;
@@ -135,7 +138,7 @@ export function eatFromBowl(pet, b, done, prog, bite, quiet) {
           if (!quiet) {
             emitParticles('heart', pet.headPos(), 4);
             sound.voice(pet);
-            pet.wantYaw = 0;
+            pet.wantYaw = angle;
             earnCoins(REWARDS.eat.coins, 'eat' + pet.data.id, REWARDS.eat.cooldownSeconds);
           }
           pet.set('idle', {

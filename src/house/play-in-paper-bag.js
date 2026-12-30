@@ -3,7 +3,7 @@ import { randomBetween } from '../core/helpers.js';
 import { seconds } from '../core/units.js';
 import { camera3d } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, screenMaterial } from './smart-furniture.js';
+import { isStillUsing, standInFrontOf } from './smart-furniture.js';
 import { setStatus } from '../pets/behavior/furniture-use.js';
 import { holdPose, localPoint } from '../scripting/script-runner.js';
 
@@ -15,7 +15,7 @@ export function* playInPaperBag(pet, it) {
     b.scale.set(1 + randomBetween(0.03, -0.03), 1 + randomBetween(0.04, -0.04), 1);
     sound.tone(randomBetween(3200, 1800), randomBetween(2400, 1200), 0.05, 'sawtooth', 0.02);
   };
-  yield screenMaterial(pet, it, 0, 1.05);
+  yield standInFrontOf(pet, it, 0, 1.05);
   if (!pet.model.cat) {
     holdPose(pet, 'sniff', r + Math.PI);
     pet.nudge(...localPoint(it.o, 0, 0.86 * pet.root.scale.x + 0.12), 0.6);

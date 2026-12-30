@@ -13,6 +13,7 @@ import { emitParticles } from '../engine/particles.js';
 import { camera3d, canvas, canvasTexture, scene } from '../engine/renderer.js';
 import { earnCoins } from '../game/coins.js';
 import { changeNeed, raycaster, say } from '../game/session.js';
+import { BOWL_KINDS, bowlMesh } from '../house/bowls.js';
 import { ACTIONS_BY_ITEM, openItemMenu } from '../house/object-actions.js';
 import { freeCell, walkableBounds } from '../house/pathfinding.js';
 import { petsHere } from '../house/travel.js';
@@ -838,14 +839,12 @@ export function pickBowl() {
   if (!props.bowls.visible) {
     return null;
   }
-  const q = raycaster.intersectObject(props.bowls, true)[0];
-  if (!q) {
-    return null;
-  }
-  return {
-    w: q.point.x < props.bowls.position.x - 0.34,
-    d: q.distance,
-  };
+  const hits = BOWL_KINDS.map((kind) => ({
+    kind,
+    d: raycaster.intersectObject(bowlMesh(kind), true)[0]?.distance ?? Infinity,
+  }));
+  const nearest = hits.sort((a, b) => a.d - b.d)[0];
+  return nearest.d < Infinity ? nearest : null;
 }
 /* a tap that wasn't a stroke: things first, then the ground */
 
@@ -866,8 +865,7 @@ const tapWorld = extensible(function () {
   const L = [b, i, s].filter(Boolean).sort((a, c) => a.d - c.d)[0];
   if (L === b && b) {
     sound.pop();
-    const wtr = bowlIsWater(b.w);
-    if (wtr) {
+    if (b.kind === 'water') {
       drinkWater();
     } else {
       setMenu('food');
@@ -909,8 +907,6 @@ const tapWorld = extensible(function () {
   });
   return true;
 });
-
-export const bowlIsWater = (w) => w;
 
 export function drawSpotMenu() {
   const s = taps.openSpot;
@@ -1124,7 +1120,7 @@ export function hoverTip(e) {
     t = h.pet === session.selectedPet ? '' : h.pet.data.name;
   } else {
     const L = [pickBowl(), pickItemAt(), pickSpot()].filter(Boolean).sort((a, b) => a.d - b.d)[0];
-    t = !L ? '' : L.it ? L.it.F.n : L.s ? L.s.n : bowlIsWater(L.w) ? 'Water' : 'Food';
+    t = !L ? '' : L.it ? L.it.F.n : L.s ? L.s.n : L.kind === 'water' ? 'Water' : 'Food';
   }
   const T = byId('tip');
   T.hidden = !t;

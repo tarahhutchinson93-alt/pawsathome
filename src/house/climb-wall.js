@@ -2,7 +2,7 @@ import { randomBetween } from '../core/helpers.js';
 import { seconds } from '../core/units.js';
 import { camera3d } from '../engine/renderer.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, pokeItem, screenMaterial } from './smart-furniture.js';
+import { isStillUsing, pokeItem, standInFrontOf } from './smart-furniture.js';
 import { climbOff, setStatus } from '../pets/behavior/furniture-use.js';
 import { careOf } from '../pets/care/special-needs.js';
 import { seniorAmount } from '../pets/growth/life-stages.js';
@@ -11,7 +11,7 @@ import { holdPose, localPoint } from '../scripting/script-runner.js';
 export function* climbWall(pet, it) {
   const r = it.o.rotation.y + Math.PI / 2;
   const c = careOf(pet.data);
-  yield screenMaterial(pet, it, -1.05, 0);
+  yield standInFrontOf(pet, it, -1.05, 0);
   pet.off0 = localPoint(it.o, -1.05, 0);
   pet.free = true;
   setStatus(pet, 'climbing the steps');

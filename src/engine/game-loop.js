@@ -17,7 +17,7 @@ import { PREFERS_REDUCED_MOTION, camera3d, canvas, scene, snowMaterials } from '
 import { watchGL } from './webgl-recovery.js';
 import { isNear, pets, pointerNdc, raycaster } from '../game/session.js';
 import { updateSign } from '../games/brain-teasers.js';
-import { drawSelectionRing, furnThumb } from '../house/decorating.js';
+import { drawSelectionRing, furnThumb, updateDecorPanel } from '../house/decorating.js';
 import { blocked, navGrid, walkableBounds } from '../house/pathfinding.js';
 import { updateHome } from '../house/room-builder.js';
 import { currentPlaceKey } from '../house/travel.js';
@@ -90,6 +90,7 @@ export function stepGame(dt) {
   updateHeldProps(dt);
   updateParticles(dt);
   autosave(dt);
+  updateDecorPanel();
   if (decorator.selected && session.mode === 'decor') {
     drawSelectionRing();
   }

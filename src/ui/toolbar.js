@@ -13,6 +13,8 @@ import { closeGame } from '../games/arcade.js';
 import { challengeAt, goToChallenge } from '../games/brain-teasers.js';
 import { drawItemMenu, openItemMenu } from '../house/object-actions.js';
 import { currentPlaceKey, isTrip, ownPets } from '../house/travel.js';
+import { toggleOverview } from '../input/camera-controls.js';
+import { isSeeingWholePlace } from '../input/overview.js';
 import { restingToyPoint } from '../input/pointer-input.js';
 import { drawSpotMenu } from '../input/tap-targets.js';
 import { OUTINGS } from '../outings/destinations.js';
@@ -21,6 +23,7 @@ import { cueTray } from '../pets/care/cues.js';
 import { FOODS, drinkWater, feedPet } from '../pets/care/daily-care.js';
 import { tricksFor } from '../pets/care/petting.js';
 import { pottyBreak, scoopLitter } from '../pets/care/potty.js';
+import { giveTreat, treatEveryone, treatsFor } from '../pets/care/treats.js';
 import { ballJoiners } from '../pets/movement/ball-play.js';
 import { playTheirWay } from '../pets/social/chemistry.js';
 import { PAIR_MENU, bondLevel, friendOf, playPairScene } from '../pets/social/together.js';
@@ -132,6 +135,43 @@ export const setTool = extensible(function (t) {
   );
 });
 
+function openTreatShelf(isOpen) {
+  session.isTreatShelfOpen = isOpen;
+  sound.pop();
+  drawTray();
+}
+
+const priced = (name, price) => (price ? `${name} · ${price}` : name);
+
+function mealButtons() {
+  const meals = FOODS.filter((food) => !food.isTreat).map((food) =>
+    createElement('button', priced(food[0], food[1]), () => feedPet(FOODS.indexOf(food))),
+  );
+  return [
+    ...meals,
+    createElement('button', 'Fresh water', drinkWater),
+    createElement('button', 'Treats', () => openTreatShelf(true)),
+    createElement('button', 'Move the bowls', showHowToMoveBowls),
+  ];
+}
+
+function treatButtons() {
+  return [
+    ...treatsFor(session.selectedPet).map((treat) =>
+      createElement('button', priced(treat.name, treat.price), () => giveTreat(treat)),
+    ),
+    createElement('button', 'One for everybody', treatEveryone),
+    createElement('button', 'Back to meals', () => openTreatShelf(false)),
+  ];
+}
+
+/** Zooms out so there is somewhere to drag them to. */
+function showHowToMoveBowls() {
+  if (!isSeeingWholePlace()) toggleOverview();
+  session.isMovingBowls = true;
+  say('Drag a bowl anywhere you like. Tap Closer when you’re done.');
+}
+
 export function setMenu(m) {
   if (m === 'closet') {
     endBath();
@@ -139,6 +179,7 @@ export function setMenu(m) {
   }
   const was = session.menu;
   session.menu = m;
+  session.isTreatShelfOpen = false;
   taps.openItem = null;
   taps.openSpot = null;
   if (m === 'play' || m === 'wash') {
@@ -284,10 +325,7 @@ export const drawTray = extensible(function () {
     }
   }
   if (session.menu === 'food') {
-    FOODS.forEach((f, i) =>
-      A.push(createElement('button', f[0] + (f[1] ? ' · ' + f[1] : ''), () => feedPet(i))),
-    );
-    A.push(createElement('button', 'Fresh water', drinkWater));
+    A.push(...(session.isTreatShelfOpen ? treatButtons() : mealButtons()));
   }
   if (session.menu === 'wash') {
     for (const [k, n] of [

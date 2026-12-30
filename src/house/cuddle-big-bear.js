@@ -2,7 +2,7 @@ import { sound } from '../audio/sound-effects.js';
 import { chance, seconds } from '../core/units.js';
 import { emitParticles } from '../engine/particles.js';
 import { changeNeed, say } from '../game/session.js';
-import { isStillUsing, pokeItem, screenMaterial } from './smart-furniture.js';
+import { isStillUsing, pokeItem, standInFrontOf } from './smart-furniture.js';
 import { angleTo, setStatus } from '../pets/behavior/furniture-use.js';
 import { settleDown } from '../pets/behavior/resting.js';
 import { hasPersonality } from '../pets/personality/personas.js';
@@ -10,7 +10,7 @@ import { holdPose, localPoint } from '../scripting/script-runner.js';
 
 export function* cuddleBigBear(pet, it) {
   const s = chance(0.5) ? -1 : 1;
-  yield screenMaterial(pet, it, s * (it.F.w / 2 - 0.1), it.F.d / 2 + 0.3);
+  yield standInFrontOf(pet, it, s * (it.F.w / 2 - 0.1), it.F.d / 2 + 0.3);
   setStatus(pet, 'cuddling the big bear');
   if (pet.model.cat) {
     holdPose(pet, 'knead', angleTo(pet, it.o.position));

@@ -12,6 +12,7 @@ import { ballModels } from '../game/spawning.js';
 import { openChallenge } from '../games/brain-teasers.js';
 import { decorDown, decorMove, dropItem } from '../house/decorating.js';
 import { walkableBounds } from '../house/pathfinding.js';
+import { carryBowl, dropBowl, grabBowl } from './bowl-dragging.js';
 import { lookBy, maxOrbit, maxZoom, pinchDown, pinchMove, pinchUp } from './camera-controls.js';
 import { hoverTip, tapPet, tapWorld } from './tap-targets.js';
 import { scrub } from '../pets/care/bath.js';
@@ -78,6 +79,7 @@ export function setup() {
       return;
     }
     const h = pickPet();
+    const isHoldingBowl = (!h || session.isMovingBowls) && grabBowl(e);
     pointer.draggedPet =
       !h || session.mode !== 'play'
         ? {
@@ -89,7 +91,7 @@ export function setup() {
         : null;
     pointer.tapHit = h;
     pointer.strokedPet = null;
-    if (session.mode === 'decor') {
+    if (session.mode === 'decor' && !isHoldingBowl) {
       if (!decorDown()) {
         pointer.draggedPet = {
           x: e.clientX,
@@ -105,6 +107,9 @@ export function setup() {
       return;
     }
     updatePointer(e);
+    if (pointer.isDown && carryBowl(e)) {
+      return;
+    }
     hoverTip(e);
     if (lookalike.activeStroke) {
       paintDab();
@@ -166,6 +171,12 @@ export function setup() {
     }
   });
   canvas.addEventListener('pointerup', (e) => {
+    if (dropBowl()) {
+      pinchUp(e);
+      pointer.isDown = false;
+      pointer.draggedPet = null;
+      return;
+    }
     if (pinchUp(e)) {
       pointer.isDown = false;
       pointer.draggedPet = null;
@@ -240,6 +251,7 @@ export function setup() {
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointercancel', (e) => {
+    dropBowl();
     pinchUp(e);
     paintUp();
     pointer.isDown = false;

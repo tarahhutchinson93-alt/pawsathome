@@ -9,6 +9,7 @@ import { REGULARS } from '../outings/destinations.js';
 import { BREEDS } from '../pets/breeds/base-breeds.js';
 import { FOODS } from '../pets/care/daily-care.js';
 import { SPECIAL_NEEDS } from '../pets/care/special-needs.js';
+import { favoriteTreatOf } from '../pets/care/treats.js';
 import { nextText } from '../pets/growth/birthdays.js';
 import { GROWTH_SPEEDS, ageText, stageName, stageOf } from '../pets/growth/life-stages.js';
 import { DRIVE_NOTES, strongestDrive } from '../pets/personality/breed-drives.js';
@@ -119,6 +120,7 @@ export function openCard(p = session.selectedPet) {
     ),
     I2('Favorite toy', d.found.toy ? TOY_NAMES[d.fav.toy] : 'Not found yet. Try different toys'),
     I2('Favorite food', d.found.food ? FOODS[d.fav.food][0] : 'Not found yet. Try each one'),
+    I2('Favorite treat', d.found.treat ? favoriteTreatOf(p).name : 'Not found yet. Try different treats'),
     I2('Favorite spot', d.found.spot ? FURNITURE[d.fav.spot].n : 'Not found yet. Watch where they settle'),
     I2(
       'Quirks',
