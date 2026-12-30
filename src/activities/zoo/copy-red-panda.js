@@ -34,7 +34,7 @@ export function* copyRedPanda(pet) {
   const exhibit = zoo.exhibits.redPanda;
   let copied = 0;
   let shown = null;
-  frameActivity(pet, () => [ZOO_X.redPanda - 0.8, 0.55, -3.2, 4, 4.8, 0.24, 0]);
+  frameActivity(pet, () => [ZOO_X.redPanda - 0.8, 0.75, -3.2, 4, 4.8, 0.24, 0]);
   setStatus(pet, 'copying a red panda');
   try {
     yield* walkAllTheWay(pet, ZOO_X.redPanda - 0.5 - besideTheView(pet), -2);

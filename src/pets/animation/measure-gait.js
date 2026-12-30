@@ -29,11 +29,14 @@ export function measureGait(pet, frame, dt, time) {
     L[0] = pet.pos.x;
     L[1] = pet.pos.z;
   }
-  frame.velocityX = pet.mill ? 0 : pet.lp[2];
-  frame.velocityZ = pet.mill ? 0 : pet.lp[3];
+  // on a ride it is the seat that moves, not the pet, so the legs stay still
+  const isCarried = !!pet.ride;
+  frame.velocityX = pet.mill || isCarried ? 0 : pet.lp[2];
+  frame.velocityZ = pet.mill || isCarried ? 0 : pet.lp[3];
   const vm = pet.mill ? pet.v : Math.hypot(frame.velocityX, frame.velocityZ);
-  frame.groundSpeed = Math.hypot(vm, pet.turnSpeed * frame.model.L * 0.52 * frame.scale) / frame.scale;
-  frame.strideSpeed = pet.v / frame.scale;
+  const turning = isCarried ? 0 : pet.turnSpeed * frame.model.L * 0.52 * frame.scale;
+  frame.groundSpeed = Math.hypot(vm, turning) / frame.scale;
+  frame.strideSpeed = isCarried ? 0 : pet.v / frame.scale;
   frame.moveAmount = clamp(frame.strideSpeed * 1.6, 0, 1);
   const gt = (pet.gaitIndex =
     pet.gaitIndex === 2

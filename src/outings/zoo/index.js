@@ -16,12 +16,12 @@ import {
   groundDisc,
   inviteGuests,
   leafTree,
-  parkBench,
   speckledTexture,
   updateCritters,
 } from '../destinations.js';
 import { inviteRegulars } from '../invite-regulars.js';
 import { groundPatch, pavingTexture } from '../scenery-kit.js';
+import { CAROUSEL, buildCarousel, updateCarousel } from './carousel.js';
 import { elephantExhibit } from './exhibits/elephant.js';
 import { giraffeExhibit } from './exhibits/giraffe.js';
 import { SPRING, hotSpringExhibit } from './exhibits/hot-spring.js';
@@ -31,7 +31,9 @@ import { PENGUIN_GATE, penguinExhibit } from './exhibits/penguin.js';
 import { redPandaExhibit } from './exhibits/red-panda.js';
 import { balloonStand, exhibitSign, snackCart, zooGate } from './landmarks.js';
 import { PASSPORT_BOARD, passportBoard } from './passport.js';
-import { CAROUSEL, buildCarousel, buildTrain, updateCarousel, updateTrain } from './rides.js';
+import { railAt } from './railway.js';
+import { TRACKSIDE_OBSTACLES, buildTrackside } from './trackside.js';
+import { buildTrain, updateTrain } from './train.js';
 import { graphics } from '../../state/graphics.js';
 import { session } from '../../state/session.js';
 import { zoo } from '../../state/zoo.js';
@@ -48,11 +50,10 @@ export const ZOO_EXHIBITS = [
 
 /** How close to the fence pets stand to look. */
 const VIEWING_Z = -2.4;
-const LAWN_BLADES = 5200;
-const BACKDROP = { trees: 17, treeGap: 3, bushes: 40, bushGap: 1.33 };
+const LAWN_BLADES = 7000;
+const BACKDROP = { trees: 25, treeGap: 3.1, bushes: 58, bushGap: 1.38, fromX: -38 };
 /** How far grass keeps from things. */
 const CLEARANCE = { path: 0.05, rails: 0.55, carousel: 0.4, exhibitShare: 0.55 };
-const BENCHES = [ZOO_X.carousel - 2.1, ZOO_X.redPanda - 1.4];
 /** The bank around the spring, as a multiple of its size. */
 const SPRING_BANK = 1.25;
 const ZOO_GUESTS = { few: 1, many: 3 };
@@ -99,7 +100,7 @@ function buildPath(g) {
   const { z, width } = ZOO.path;
   const paving = new THREE.Mesh(
     new THREE.PlaneGeometry(ZOO.halfWidth * 2 + 6, width),
-    matte('#fff', { map: pavingTexture(['#e6d3b6', '#dcc5a4', '#eedfc6', '#d8bf9c'], 34, 2) }),
+    matte('#fff', { map: pavingTexture(['#e6d3b6', '#dcc5a4', '#eedfc6', '#d8bf9c'], 52, 2) }),
   );
   paving.rotation.x = -Math.PI / 2;
   paving.position.set(0, 0.012, z);
@@ -111,44 +112,32 @@ function buildPath(g) {
 function plantBackdrop(g) {
   const leaves = treePalette();
   for (let i = 0; i < BACKDROP.trees; i++) {
-    const x = -24 + i * BACKDROP.treeGap;
+    const x = BACKDROP.fromX + i * BACKDROP.treeGap;
     placeAt(g, leafTree(1.35 + (i % 3) * 0.18, leaves), x, 0, -11.4 - (i % 2) * 1.6, i);
   }
   for (let i = 0; i < BACKDROP.bushes; i++)
     placeAt(
       g,
       sphere(randomBetween(0.62, 0.45), fabric(pick(leaves)), 0, 0.3, 0, 1.3, 0.9, 1, 12),
-      -26 + i * BACKDROP.bushGap,
+      BACKDROP.fromX - 1 + i * BACKDROP.bushGap,
       0,
       -10.2 + Math.sin(i * 1.3) * 0.35,
     );
-  for (let i = 0; i < ZOO_EXHIBITS.length - 1; i++) {
-    const gap =
-      (ZOO_EXHIBITS[i].x +
-        ZOO_EXHIBITS[i].width / 2 +
-        ZOO_EXHIBITS[i + 1].x -
-        ZOO_EXHIBITS[i + 1].width / 2) /
-      2;
-    if (Math.abs(gap - ZOO_X.carousel) > 2)
-      for (const z of [-5, -6.4, -7.8])
-        placeAt(g, sphere(0.42, fabric(pick(leaves)), 0, 0.28, 0, 0.9, 1, 1.5, 12), gap, 0, z);
-  }
 }
 
 function buildZoo(g) {
   const palette = grassPalette();
-  const lawn = groundDisc(g, speckledTexture(palette[0], palette.slice(1), 900, 18));
-  lawn.scale.setScalar(1.3);
+  const lawn = groundDisc(g, speckledTexture(palette[0], palette.slice(1), 900, 23));
+  lawn.scale.setScalar(1.7);
   buildPath(g);
   buildExhibits(g, this.crit);
+  buildTrackside(g);
   this.train = buildTrain(g);
   this.carousel = buildCarousel(g);
   placeAt(g, zooGate(), ZOO_X.gate - 1.2, 0, -1.9, 0.5);
   this.passport = placeAt(g, passportBoard(), PASSPORT_BOARD.x, 0, PASSPORT_BOARD.z, 0.08);
   placeAt(g, snackCart(), SNACK_CART.x, 0, SNACK_CART.z, -0.1);
-  placeAt(g, balloonStand(), ZOO_X.carousel + 2.2, 0, -2.95);
-  placeAt(g, parkBench(), BENCHES[0], 0, -2.95, 0.1);
-  placeAt(g, parkBench(), BENCHES[1], 0, -2.95, -0.1);
+  placeAt(g, balloonStand(), BALLOONS_X, 0, -2.95);
   plantBackdrop(g);
   plantGrass(g, g, LAWN_BLADES);
 }
@@ -157,7 +146,7 @@ function buildZoo(g) {
 function isBareGround(x, z) {
   if (
     Math.abs(z - ZOO.path.z) < ZOO.path.width / 2 + CLEARANCE.path ||
-    Math.abs(z - ZOO.railZ) < CLEARANCE.rails
+    Math.abs(z - railAt(x).z) < CLEARANCE.rails
   )
     return true;
   if (Math.hypot(x - CAROUSEL.x, z - CAROUSEL.z) < CAROUSEL.radius + CLEARANCE.carousel) return true;
@@ -168,7 +157,8 @@ function isBareGround(x, z) {
   );
 }
 
-export const SNACK_CART = { x: ZOO_X.lion - 1.7, z: -2.8 };
+const BALLOONS_X = ZOO_X.carousel + 2.6;
+export const SNACK_CART = { x: ZOO_X.penguin - 2.9, z: -2.8 };
 
 const zooPlace = {
   n: 'Zoo',
@@ -184,9 +174,8 @@ const zooPlace = {
     ...ZOO_EXHIBITS.flatMap((exhibit) => exhibit.obstacles),
     [PASSPORT_BOARD.x, PASSPORT_BOARD.z, 0, 1.5, 0.4],
     [SNACK_CART.x, SNACK_CART.z, 0, 1.3, 0.8],
-    [ZOO_X.carousel + 2.2, -2.95, 0, 0.7, 0.6],
-    [BENCHES[0], -2.95, 0, 1.8, 0.6],
-    [BENCHES[1], -2.95, 0, 1.8, 0.6],
+    [BALLOONS_X, -2.95, 0, 0.7, 0.6],
+    ...TRACKSIDE_OBSTACLES,
     [ZOO_X.gate - 2.35, -1.3, 0, 0.5, 0.5],
     [ZOO_X.gate - 0.05, -2.5, 0, 0.5, 0.5],
   ],
@@ -223,8 +212,8 @@ function zooSpots() {
     },
     {
       n: 'Zoo train',
-      h: OUTINGS.zoo.train.cars.map((car) => [car.position.x, 0.5, ZOO.railZ, 0.5]),
-      x: OUTINGS.zoo.train.x,
+      h: OUTINGS.zoo.train.cars.map((car) => [car.position.x, 0.5, car.position.z, 0.6]),
+      x: OUTINGS.zoo.train.cars[1].position.x,
       z: VIEWING_Z,
       a: [['All aboard!', 2, startsActivity('ztrain')], sniff('Sniff the wheels')],
     },
@@ -258,7 +247,7 @@ function zooSpots() {
     },
     {
       n: 'Carousel',
-      h: [[CAROUSEL.x, 1.2, CAROUSEL.z, 1.4]],
+      h: [[CAROUSEL.x, 1.4, CAROUSEL.z, 2]],
       x: CAROUSEL.x,
       z: VIEWING_Z,
       a: [['Ride it', 2, startsActivity('zcarousel')], watch('Watch it turn')],
@@ -321,7 +310,7 @@ export function setup() {
         const count = petsHere().length > 3 || graphics.qualityReduction ? ZOO_GUESTS.few : ZOO_GUESTS.many;
         inviteRegulars(REGULARS.slice(0, 6), count, {
           wear: { neck: { id: 'bandana', c: 0 } },
-          area: { x0: -16, x1: 12, z0: -1.5, z1: 1.8 },
+          area: { x0: -12, x1: 12, z0: -1.5, z1: 1.8 },
         });
       },
   );

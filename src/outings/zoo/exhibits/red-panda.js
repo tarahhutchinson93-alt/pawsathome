@@ -10,7 +10,9 @@ import { fabric, wood } from '../../../engine/surface-materials.js';
 import { leafTree } from '../../destinations.js';
 
 const DECK_TOP = 0.86;
-const LOG_TOP = 0.42;
+/** High enough to be seen over a parked train. */
+const LOG_LIFT = 0.62;
+const LOG_TOP = 0.42 + LOG_LIFT;
 
 /** How a red panda holds itself in each pose: body pitch, body roll, extra height, head pitch. */
 const PANDA_POSES = {
@@ -48,7 +50,14 @@ export const redPandaExhibit = {
     const timber = wood('#a87546');
     const log = cylinder(0.19, 0.21, 2.1, wood('#8a6242'), 0, 0.23, 0, 16);
     log.rotation.z = HALF_PI;
-    placeAt(g, group(log), ZOO_X.redPanda - 0.6, 0, -5);
+    const stand = group(log);
+    for (const x of [-0.7, 0.7])
+      for (const lean of [-1, 1]) {
+        const prop = cylinder(0.045, 0.055, LOG_LIFT + 0.2, timber, x, -LOG_LIFT / 2 + 0.08, lean * 0.15, 10);
+        prop.rotation.x = lean * -0.3;
+        stand.add(prop);
+      }
+    placeAt(g, stand, ZOO_X.redPanda - 0.6, LOG_LIFT, -5);
     const deck = group(roundedBox(1.7, 0.09, 0.95, 0.03, timber, 0, DECK_TOP - 0.045, 0));
     for (const x of [-0.72, 0.72])
       for (const z of [-0.36, 0.36]) deck.add(cylinder(0.05, 0.06, DECK_TOP, timber, x, DECK_TOP / 2, z, 10));

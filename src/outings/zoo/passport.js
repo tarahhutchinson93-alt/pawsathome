@@ -12,7 +12,7 @@ import { OUTINGS } from '../destinations.js';
 import { writeDiary } from '../../pets/personality/nature.js';
 import { saveGame, savedGame } from '../../save/game-save.js';
 
-export const PASSPORT_BOARD = { x: ZOO_X.gate + 0.9, z: -2.75 };
+export const PASSPORT_BOARD = { x: ZOO_X.gate + 0.75, z: -2.75 };
 const PAGE = { width: 512, height: 320, columns: 4, cell: 118 };
 const STAMP_COLORS = ['#d9705c', '#5f8fb0', '#c98a2a', '#8a6b50', '#3f6f8a', '#c9592c', '#7a8f4a', '#d9607a'];
 

@@ -92,7 +92,7 @@ Add a line to `CAFE_MENU` or `CAFE_REGULARS` in `src/config/cafe.js`.
 
 ### A zoo exhibit
 
-Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
+Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. The line the train follows is in `railway.js`: add a bend or a hump to `BENDS`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
 
 ### A place
 
