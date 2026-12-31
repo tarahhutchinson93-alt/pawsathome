@@ -1,4 +1,6 @@
 /** Keeper's round: one walk past every enclosure, stepping on each path tile exactly once. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
+import { chance } from '../core/units.js';
 import { GRID_DIRECTIONS, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { bindSteering, buttonBar, hintButton } from './brain-teasers.js';
 import { afterMoment, createBoard, dot, drawPaw, panel } from './game-canvas.js';
@@ -9,6 +11,7 @@ import { createElement } from '../ui/hud.js';
 const KEY = 'round';
 const CELL = 46;
 const MIXING = 40;
+const HINT_LENGTH = 3;
 
 /** A walk over every tile of the grid: start with rows back and forth, then keep re-tying its ends. */
 export function createWalk(columns, rows) {
@@ -20,7 +23,7 @@ export function createWalk(columns, rows) {
       .filter(([x, y]) => x >= 0 && y >= 0 && x < columns && y < rows)
       .map(([x, y]) => x + y * columns);
   for (let i = 0; i < columns * rows * MIXING; i++) {
-    if (Math.random() < 0.5) walk.reverse();
+    if (chance(0.5)) walk.reverse();
     const next = neighbors(walk[0]);
     const at = walk.indexOf(next[(Math.random() * next.length) | 0]);
     if (at > 1) walk.splice(0, at, ...walk.slice(0, at).reverse());
@@ -29,12 +32,9 @@ export function createWalk(columns, rows) {
 }
 
 export function keepersRound(level) {
-  const columns = Math.min(7, 4 + Math.floor((level + 1) / 3));
-  const rows = Math.min(8, 5 + Math.floor(level / 3));
+  const { columns, rows, stops: stopCount } = GAME_LEVELS.round(level);
   const total = columns * rows;
   const answer = createWalk(columns, rows);
-  // fewer stops leave more to work out
-  const stopCount = Math.max(4, Math.round(total / (4 + Math.min(level, 10) * 0.28)));
   const stops = Array.from(
     { length: stopCount },
     (_, i) => answer[Math.round((i / (stopCount - 1)) * (total - 1))],
@@ -113,7 +113,9 @@ export function keepersRound(level) {
     if (walk.length < total) return;
     isOver = true;
     setGameMessage('Every tile, every enclosure!');
-    afterMoment(KEY, 600, () => winGame(KEY, 'All the way around, and everybody got breakfast!'));
+    afterMoment(KEY, RESULT_AFTER.soon, () =>
+      winGame(KEY, 'All the way around, and everybody got breakfast!'),
+    );
   };
 
   const stepTo = (cell) => {
@@ -179,7 +181,7 @@ export function keepersRound(level) {
         if (isOver) return false;
         let right = 0;
         while (right < walk.length && walk[right] === answer[right]) right++;
-        walk = answer.slice(0, Math.min(total, right + 3));
+        walk = answer.slice(0, Math.min(total, right + HINT_LENGTH));
         finishStep();
         return true;
       }),

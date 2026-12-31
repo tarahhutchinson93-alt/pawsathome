@@ -1,4 +1,5 @@
 /** Tangled leads: drag the pets apart until no two leads cross. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { setGameBody, setGameMessage, setGameMood, shuffle, winGame } from './arcade.js';
 import { buttonBar, hintButton } from './brain-teasers.js';
 import { afterMoment, createBoard, dot, drawPaw } from './game-canvas.js';
@@ -12,6 +13,9 @@ const EDGE = 26;
 const RADIUS = 17;
 const REACH = 34;
 const NUDGE = 14;
+const SPREAD = { widest: 90, step: 0.5 };
+const LEADS_PER_PET = 1.7;
+const RING_RADIUS = 128;
 const COLORS = ['#e0564c', '#4a9fd0', '#5fae72', '#8e6fc9', '#d98a10', '#ec5f86'];
 
 const turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -35,7 +39,7 @@ const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 /** Pets spread out with leads that do not cross: the answer, before it gets tangled. */
 function createLeads(pets) {
   const spots = [];
-  for (let gap = 90; spots.length < pets; gap -= 0.5) {
+  for (let gap = SPREAD.widest; spots.length < pets; gap -= SPREAD.step) {
     const spot = [0, 0].map(() => EDGE + Math.random() * (SIZE - EDGE * 2));
     if (spots.every((other) => distance(spot, other) > gap)) spots.push(spot);
   }
@@ -43,20 +47,20 @@ function createLeads(pets) {
   for (let a = 0; a < pets; a++) for (let b = a + 1; b < pets; b++) pairs.push([a, b]);
   pairs.sort((p, q) => distance(spots[p[0]], spots[p[1]]) - distance(spots[q[0]], spots[q[1]]));
   const leads = [];
-  const most = Math.floor(pets * 1.7);
+  const most = Math.floor(pets * LEADS_PER_PET);
   for (const pair of pairs)
     if (leads.length < most && !leads.some((lead) => doCross(spots, lead, pair))) leads.push(pair);
   return { spots, leads };
 }
 
 export function tangledLeads(level) {
-  const pets = Math.min(16, 6 + level);
+  const { pets } = GAME_LEVELS.leads(level);
   const { spots: answer, leads } = createLeads(pets);
   let points;
   do {
     points = shuffle([...Array(pets).keys()]).map((place) => {
       const angle = (place / pets) * Math.PI * 2;
-      return [SIZE / 2 + Math.cos(angle) * SIZE * 0.4, SIZE / 2 + Math.sin(angle) * SIZE * 0.4];
+      return [SIZE / 2 + Math.cos(angle) * RING_RADIUS, SIZE / 2 + Math.sin(angle) * RING_RADIUS];
     });
   } while (!countCrossings(points, leads));
   let held = -1;
@@ -102,7 +106,7 @@ export function tangledLeads(level) {
     isOver = true;
     setGameMessage('Not one tangle!');
     sound.coin();
-    afterMoment(KEY, 700, () => winGame(KEY, 'Untangled! Everybody can walk again.'));
+    afterMoment(KEY, RESULT_AFTER.soon, () => winGame(KEY, 'Untangled! Everybody can walk again.'));
   };
 
   const place = (i, x, y) => {

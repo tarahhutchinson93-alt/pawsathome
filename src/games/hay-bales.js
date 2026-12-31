@@ -1,4 +1,5 @@
 /** Hay bales: push every bale onto a marked spot. Bales can be pushed, never pulled. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { GRID_DIRECTIONS, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { bindSteering, buttonBar } from './brain-teasers.js';
 import { afterMoment, createBoard, drawPaw, oval, panel } from './game-canvas.js';
@@ -9,6 +10,7 @@ import { createElement } from '../ui/hud.js';
 
 const KEY = 'bales';
 const CELL = 42;
+const YARD = { bushes: 0.13, sameBale: 0.65, patience: 8, enough: 0.7 };
 
 const stepFrom = (size, cell, direction) =>
   cell + GRID_DIRECTIONS[direction][0] + GRID_DIRECTIONS[direction][1] * size;
@@ -18,7 +20,7 @@ function reachable(size, isBlocked, from) {
   const queue = [from];
   while (queue.length) {
     const cell = queue.pop();
-    for (let direction = 0; direction < 4; direction++) {
+    for (const direction of GRID_DIRECTIONS.keys()) {
       const next = stepFrom(size, cell, direction);
       if (seen.has(next) || isBlocked(next)) continue;
       seen.add(next);
@@ -37,7 +39,7 @@ export function createYard(size, baleCount, pulls) {
     const walls = Array.from({ length: size * size }, (_, cell) => {
       const x = cell % size;
       const y = (cell / size) | 0;
-      return !x || !y || x === size - 1 || y === size - 1 || Math.random() < 0.13;
+      return !x || !y || x === size - 1 || y === size - 1 || Math.random() < YARD.bushes;
     });
     const open = walls.flatMap((isWall, cell) => (isWall ? [] : [cell]));
     if (reachable(size, (cell) => walls[cell], open[0]).size !== open.length) continue;
@@ -48,11 +50,11 @@ export function createYard(size, baleCount, pulls) {
     const isBlocked = (cell) => walls[cell] || bales.has(cell);
     const solution = [];
     let last = -1;
-    for (let i = 0; i < pulls * 8 && solution.length < pulls; i++) {
+    for (let i = 0; i < pulls * YARD.patience && solution.length < pulls; i++) {
       const around = reachable(size, isBlocked, farmer);
       const options = [];
       for (const bale of bales)
-        for (let direction = 0; direction < 4; direction++) {
+        for (const direction of GRID_DIRECTIONS.keys()) {
           const beside = stepFrom(size, bale, direction);
           if (!around.has(beside)) continue;
           const beyond = stepFrom(size, beside, direction);
@@ -61,22 +63,23 @@ export function createYard(size, baleCount, pulls) {
       if (!options.length) break;
       // staying with one bale for a while takes it further from home
       const same = options.filter(([bale]) => bale === last);
-      const [bale, beside, beyond, direction] = pick(same.length && Math.random() < 0.65 ? same : options);
+      const [bale, beside, beyond, direction] = pick(
+        same.length && Math.random() < YARD.sameBale ? same : options,
+      );
       bales.delete(bale);
       bales.add(beside);
       farmer = beyond;
       last = beside;
-      solution.unshift([beside, (direction + 2) % 4]);
+      solution.unshift([beside, (direction + 2) % GRID_DIRECTIONS.length]);
     }
     const isAway = [...bales].every((cell) => !spots.has(cell));
-    if (isAway && solution.length >= pulls * 0.7) return { walls, spots, bales, farmer, solution };
+    if (isAway && solution.length >= pulls * YARD.enough) return { walls, spots, bales, farmer, solution };
   }
 }
 
 export function hayBales(level) {
-  const size = Math.min(9, 7 + Math.floor(level / 4));
-  const baleCount = Math.min(5, 2 + Math.floor(level / 3));
-  const yard = createYard(size, baleCount, 6 + baleCount * 3 + Math.min(level, 12));
+  const { size, bales: baleCount, pulls } = GAME_LEVELS.bales(level);
+  const yard = createYard(size, baleCount, pulls);
   const { walls, spots } = yard;
   let bales = new Set(yard.bales);
   let farmer = yard.farmer;
@@ -163,7 +166,7 @@ export function hayBales(level) {
     report();
     if (countHome() < baleCount) return;
     isOver = true;
-    afterMoment(KEY, 600, () => winGame(KEY, `All tidy, in ${pushes} pushes!`));
+    afterMoment(KEY, RESULT_AFTER.soon, () => winGame(KEY, `All tidy, in ${pushes} pushes!`));
   };
 
   const goBackTo = ([place, stack, count], rest) => {

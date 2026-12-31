@@ -3,6 +3,9 @@ import { puzzle } from '../state/puzzle.js';
 import { session } from '../state/session.js';
 
 const FULL_CIRCLE = Math.PI * 2;
+const MILLISECONDS = 1000;
+/** After a hiccup the game carries on where it was instead of jumping ahead. */
+const LONGEST_FRAME = 0.05;
 
 /** A canvas that is drawn at twice its size, so that lines stay sharp on phones. */
 export function createBoard(width, height, label) {
@@ -31,7 +34,7 @@ export function playFrames(key, step) {
   let last = performance.now();
   const frame = (now) => {
     if (session.openGame !== key || puzzle.state !== state) return;
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    const dt = Math.min(LONGEST_FRAME, Math.max(0, (now - last) / MILLISECONDS));
     last = now;
     if (step(dt) !== false) requestAnimationFrame(frame);
   };

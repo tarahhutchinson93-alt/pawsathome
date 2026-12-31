@@ -1,4 +1,5 @@
 /** Treat tower: drop each biscuit on the one below. What hangs over falls off. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { loseGame, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { afterMoment, createBoard, dot, panel, playFrames } from './game-canvas.js';
 import { sound } from '../audio/sound-effects.js';
@@ -7,14 +8,15 @@ import { createElement } from '../ui/hud.js';
 
 const KEY = 'tower';
 const BOARD = { width: 300, height: 330, floor: 300 };
-const BISCUIT = { height: 24, width: 130, almost: 5, regrow: 6 };
+const BISCUIT = { height: 24, width: 130, almost: 5, regrow: 6, crumb: 3 };
 const VISIBLE_LAYERS = 7;
 const FLAVORS = ['#d9a066', '#f7a8bb', '#a9744a', '#f6dc8a', '#9fd6b8', '#c9b0ea'];
 const FALLING = 420;
+const SCROLL_RATE = 7;
+const FASTER_PER_LAYER = 0.018;
 
 export function treatTower(level) {
-  const goal = Math.min(24, 6 + level);
-  const speed = 95 + Math.min(level, 16) * 11;
+  const { goal, speed } = GAME_LEVELS.tower(level);
   const tower = [{ x: (BOARD.width - BISCUIT.width) / 2, width: BISCUIT.width }];
   const crumbs = [];
   let moving = { x: 0, width: BISCUIT.width, direction: 1 };
@@ -27,7 +29,7 @@ export function treatTower(level) {
     'Tower of biscuits. Press Space to drop the next one.',
   );
 
-  const biscuit = (x, y, width, index) => {
+  const drawBiscuit = (x, y, width, index) => {
     panel(ctx, x, y, width, BISCUIT.height - 2, 8, FLAVORS[index % FLAVORS.length]);
     panel(ctx, x, y, width, 8, 6, '#ffffff66');
     for (let at = x + 14; at < x + width - 8; at += 22) dot(ctx, at, y + 14, 2.6, '#6b432766');
@@ -38,9 +40,9 @@ export function treatTower(level) {
     ctx.fillStyle = '#dff1f8';
     ctx.fillRect(0, 0, BOARD.width, BOARD.height);
     panel(ctx, 20, BOARD.floor + scroll, BOARD.width - 40, 12, 6, '#8a5a34');
-    tower.forEach(({ x, width }, i) => biscuit(x, heightOf(i), width, i));
-    if (!isOver) biscuit(moving.x, heightOf(tower.length) - 6, moving.width, tower.length);
-    for (const crumb of crumbs) biscuit(crumb.x, crumb.y + scroll, crumb.width, crumb.index);
+    tower.forEach(({ x, width }, i) => drawBiscuit(x, heightOf(i), width, i));
+    if (!isOver) drawBiscuit(moving.x, heightOf(tower.length) - 6, moving.width, tower.length);
+    for (const crumb of crumbs) drawBiscuit(crumb.x, crumb.y + scroll, crumb.width, crumb.index);
   };
 
   const report = () =>
@@ -56,11 +58,13 @@ export function treatTower(level) {
       : Math.min(moving.x + moving.width, below.x + below.width);
     const index = tower.length;
     const y = heightOf(index) - scroll;
-    if (right - left < 3) {
+    if (right - left < BISCUIT.crumb) {
       isOver = true;
       crumbs.push({ ...moving, y, index, speed: 0 });
       sound.tone(300, 120, 0.3, 'triangle', 0.1);
-      afterMoment(KEY, 900, () => loseGame(KEY, `Crumbs everywhere! It was ${index - 1} biscuits high.`));
+      afterMoment(KEY, RESULT_AFTER.later, () =>
+        loseGame(KEY, `Crumbs everywhere! It was ${index - 1} biscuits high.`),
+      );
       return;
     }
     streak = isPerfect ? streak + 1 : 0;
@@ -77,7 +81,9 @@ export function treatTower(level) {
     report();
     if (tower.length - 1 >= goal) {
       isOver = true;
-      afterMoment(KEY, 700, () => winGame(KEY, `${goal} biscuits high, and nobody ate one. Yet.`));
+      afterMoment(KEY, RESULT_AFTER.soon, () =>
+        winGame(KEY, `${goal} biscuits high, and nobody ate one. Yet.`),
+      );
     }
   };
 
@@ -91,7 +97,7 @@ export function treatTower(level) {
   puzzle.state = { drop, getGap: () => moving.x - tower.at(-1).x };
   playFrames(KEY, (dt) => {
     if (!isOver) {
-      moving.x += moving.direction * speed * (1 + tower.length * 0.018) * dt;
+      moving.x += moving.direction * speed * (1 + tower.length * FASTER_PER_LAYER) * dt;
       if (moving.x < 0) moving.direction = 1;
       if (moving.x + moving.width > BOARD.width) moving.direction = -1;
     }
@@ -100,7 +106,7 @@ export function treatTower(level) {
       crumb.y += crumb.speed * dt;
     }
     const wanted = Math.max(0, tower.length - VISIBLE_LAYERS) * BISCUIT.height;
-    scroll += (wanted - scroll) * Math.min(1, dt * 7);
+    scroll += (wanted - scroll) * Math.min(1, dt * SCROLL_RATE);
     draw();
   });
   report();

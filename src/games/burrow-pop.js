@@ -1,4 +1,5 @@
 /** Peekaboo burrows: greet the gophers before they duck, and leave the hedgehog alone. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { loseGame, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { afterMoment, createBoard, dot, oval, panel, playFrames } from './game-canvas.js';
 import { sound } from '../audio/sound-effects.js';
@@ -9,7 +10,9 @@ const KEY = 'burrows';
 const COLUMNS = 3;
 const CELL = 100;
 const SECONDS = 30;
-const RISE = 7;
+const POP = { speed: 11, reachable: 0.25, gone: 0.04 };
+const FIRST_AFTER = 0.8;
+const CHEER_EVERY = 5;
 const HEARTS = 3;
 
 function drawCritter(ctx, isPrickly, x, y, isHappy) {
@@ -45,15 +48,12 @@ function drawCritter(ctx, isPrickly, x, y, isHappy) {
 }
 
 export function burrowPop(level) {
-  const goal = 10 + Math.min(level, 18);
-  const stay = Math.max(0.62, 1.45 - level * 0.055);
-  const pricklyShare = Math.min(0.32, 0.1 + level * 0.02);
-  const mostAtOnce = level < 3 ? 1 : level < 9 ? 2 : 3;
+  const { goal, stay, pricklyShare, mostAtOnce } = GAME_LEVELS.burrows(level);
   const burrows = Array.from({ length: COLUMNS * COLUMNS }, () => ({ height: 0, left: 0 }));
   let greeted = 0;
   let hearts = HEARTS;
   let timeLeft = SECONDS;
-  let nextIn = 0.8;
+  let nextIn = FIRST_AFTER;
   let isOver = false;
   const { canvas, ctx, pointAt } = createBoard(
     COLUMNS * CELL,
@@ -88,12 +88,12 @@ export function burrowPop(level) {
 
   const finish = (hasWon, text) => {
     isOver = true;
-    afterMoment(KEY, 600, () => (hasWon ? winGame : loseGame)(KEY, text));
+    afterMoment(KEY, RESULT_AFTER.soon, () => (hasWon ? winGame : loseGame)(KEY, text));
   };
 
   const greet = (i) => {
     const burrow = burrows[i];
-    if (isOver || !burrow || burrow.left <= 0 || burrow.isGreeted || burrow.height < 0.25) return;
+    if (isOver || !burrow || burrow.left <= 0 || burrow.isGreeted || burrow.height < POP.reachable) return;
     burrow.isGreeted = true;
     burrow.left = 0.3;
     if (burrow.isPrickly) {
@@ -104,7 +104,7 @@ export function burrowPop(level) {
     } else {
       greeted++;
       sound.coin();
-      if (greeted % 5 === 0) setGameMood('yay');
+      if (greeted % CHEER_EVERY === 0) setGameMood('yay');
       if (greeted >= goal) finish(true, `${goal} gophers said hello!`);
     }
     report();
@@ -143,8 +143,8 @@ export function burrowPop(level) {
     for (const burrow of burrows) {
       burrow.left -= dt;
       const wanted = burrow.left > 0 ? 1 : 0;
-      burrow.height += (wanted - burrow.height) * Math.min(1, dt * RISE * 1.6);
-      if (!wanted && burrow.height < 0.04) burrow.height = 0;
+      burrow.height += (wanted - burrow.height) * Math.min(1, dt * POP.speed);
+      if (!wanted && burrow.height < POP.gone) burrow.height = 0;
     }
     draw();
   });

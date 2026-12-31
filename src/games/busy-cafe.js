@@ -1,4 +1,5 @@
 /** Busy café: remember what each guest ordered and put it on the tray in the same order. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { loseGame, setGameBody, setGameMessage, setGameMood, shuffle, winGame } from './arcade.js';
 import { buttonBar, hintButton } from './brain-teasers.js';
 import { afterMoment } from './game-canvas.js';
@@ -12,6 +13,7 @@ import { svgIcon } from '../ui/icons.js';
 const KEY = 'orders';
 const GUESTS = 3;
 const HEARTS = 3;
+const MILLISECONDS = 1000;
 const LOOKS = {
   cup: '<path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 5V3M12 5V3"/>',
   glass: '<path d="M7 5h10l-1.500 15h-7zM7.600 11h8.800M13 5l2-3"/>',
@@ -32,9 +34,7 @@ function menuCard({ name, look, color }) {
 }
 
 export function busyCafe(level) {
-  const length = Math.min(8, 3 + Math.floor((level + 1) / 2));
-  const choiceCount = Math.min(CAFE_MENU.length, 6 + Math.floor(level / 3));
-  const lookSeconds = Math.max(2.2, length * 1.05 - level * 0.05);
+  const { length, choices: choiceCount, lookSeconds } = GAME_LEVELS.orders(level);
   const choices = shuffle([...CAFE_MENU]).slice(0, choiceCount);
   const guests = shuffle([...CAFE_REGULARS]).slice(0, GUESTS);
   let guest = 0;
@@ -80,7 +80,7 @@ export function busyCafe(level) {
     drawTicket();
     setShelf(false);
     clearTimeout(timer);
-    timer = afterMoment(KEY, seconds * 1000, hide);
+    timer = afterMoment(KEY, seconds * MILLISECONDS, hide);
   };
 
   const takeOrder = () => {
@@ -100,7 +100,9 @@ export function busyCafe(level) {
         isOver = true;
         served = length;
         drawTicket();
-        afterMoment(KEY, 1500, () => loseGame(KEY, 'The kitchen lost track. Take a breath and open again!'));
+        afterMoment(KEY, RESULT_AFTER.muchLater, () =>
+          loseGame(KEY, 'The kitchen lost track. Take a breath and open again!'),
+        );
         return;
       }
       setGameMessage(`Not that one. ${hearts} ${hearts === 1 ? 'heart' : 'hearts'} left.`);
@@ -116,8 +118,8 @@ export function busyCafe(level) {
     setShelf(false);
     if (guest === GUESTS) {
       isOver = true;
-      afterMoment(KEY, 700, () => winGame(KEY, 'Three happy guests, and not a crumb left!'));
-    } else afterMoment(KEY, 900, takeOrder);
+      afterMoment(KEY, RESULT_AFTER.soon, () => winGame(KEY, 'Three happy guests, and not a crumb left!'));
+    } else afterMoment(KEY, RESULT_AFTER.later, takeOrder);
   };
 
   shelf.append(

@@ -27,6 +27,8 @@ const ACTIVITY_MENUS = {
 
   yard: [
     HIDE_AND_SEEK,
+    ['trampoline', 'Trampoline'],
+    ['tireSwing', 'Tire swing'],
     ...FAMILY_ACTIVITIES,
     JUMP_COURSE,
     DIG,
@@ -38,6 +40,8 @@ const ACTIVITY_MENUS = {
 
   park: [
     ['manners', 'Meet the regulars'],
+    ['frisbee', 'Frisbee'],
+    ['seesaw', 'Seesaw'],
     ['pack', 'Run with the pack'],
     ['agil', 'Agility line'],
     ['launch', 'Ball machine race'],
@@ -55,6 +59,8 @@ const ACTIVITY_MENUS = {
 
   beach: [
     ['allin', 'Everybody in!'],
+    ['volley', 'Beach volleyball'],
+    ['icecream', 'Ice cream stand'],
     ['bball', 'Beach ball'],
     ['dockd', 'Dock diving'],
     ['surf', 'Surfing'],
@@ -74,6 +80,8 @@ const ACTIVITY_MENUS = {
 
   woods: [
     HIDE_AND_SEEK,
+    ['drums', 'Mushroom drums'],
+    ['owl', 'Owl’s hoots'],
     ...FAMILY_ACTIVITIES,
     ['trail', 'Follow the trail'],
     ['log', 'Balance on the log'],
@@ -86,6 +94,8 @@ const ACTIVITY_MENUS = {
 
   hike: [
     ['trek', 'Hike the long trail'],
+    ['zip', 'Zip line'],
+    ['camp', 'Camp out'],
     HIDE_AND_SEEK,
     ...FAMILY_ACTIVITIES,
     ['climb', 'Climb to the lookout'],
@@ -99,6 +109,8 @@ const ACTIVITY_MENUS = {
 
   farm: [
     ['chores', 'Chore list'],
+    ['tractor', 'Drive the tractor'],
+    ['garden', 'Grow a garden'],
     ...FAMILY_ACTIVITIES,
     ['job', 'Do your best job'],
     ['feed', 'Feed the animals'],
@@ -117,6 +129,8 @@ const ACTIVITY_MENUS = {
 
   zoo: [
     ['ztrain', 'Ride the zoo train'],
+    ['parrot', 'Chatty parrot'],
+    ['prints', 'Whose footprints?'],
     ['zstamps', 'Zoo passport'],
     ['zgiraffe', 'Feed a giraffe'],
     ['zelephant', 'Elephant shower'],
@@ -134,6 +148,8 @@ const ACTIVITY_MENUS = {
 
   bistro: [
     ['chello', 'Say hello to Toffee'],
+    ['stage', 'Open mic'],
+    ['flowers', 'Flower cart'],
     ['cstory', 'Story time'],
     ['ctoast', 'Toast biscuits by the fire'],
     ['cdecor', 'Decorate a pupcake'],

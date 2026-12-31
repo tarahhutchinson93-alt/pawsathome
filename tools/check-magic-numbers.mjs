@@ -17,9 +17,9 @@ const SELF_EXPLANATORY = new Set([0, 1, 2]);
 const EXEMPT_FOLDERS = new Set(['config']);
 /** Whole files of shapes: the coordinates are the drawing. */
 const MODEL_FILES =
-  /^(creatures\/zoo\/|pets\/care\/care-gear|crafts\/(prints|designs|craft-models)|house\/(garden-patio|furniture\/shapes-for-furniture)|outings\/scenery-kit|outings\/zoo\/(landmarks|train|trackside|carousel)|outings\/cafe\/(furnishings|menu-models|cozy-models))/;
+  /^(creatures\/zoo\/|outings\/stops\/stop-models|pets\/care\/care-gear|wardrobe\/(jackets|more-shoes)|crafts\/(prints|designs|craft-models)|house\/(garden-patio|furniture\/shapes-for-furniture)|outings\/scenery-kit|outings\/zoo\/(landmarks|train|trackside|carousel)|outings\/cafe\/(furnishings|menu-models|cozy-models))/;
 const DRAWING_CALLS =
-  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop|createLegs|softEar|bigEye|groundPatch|waterPatch|signBoard|lightString|frameActivity|walkAllTheWay|leapOnto|leapDown|overTime|tapInTime|celebrate|playNotes|translate|rotate|scale|roundRect|strokeRect|lerpVectors|ellipse|patch|add|push|swing|strollTo|growFriendship|pop|setY|glossy|freeCell|spread)$/;
+  /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop|createLegs|softEar|bigEye|groundPatch|waterPatch|signBoard|lightString|frameActivity|walkAllTheWay|leapOnto|leapDown|overTime|tapInTime|celebrate|playNotes|translate|rotate|scale|roundRect|strokeRect|lerpVectors|ellipse|patch|add|push|swing|strollTo|growFriendship|pop|setY|glossy|freeCell|pointAt|visitStop|carry|dot|oval|drawPaw|panel|spread)$/;
 
 const isPlainValue = (node) =>
   node.type === 'NumericLiteral' ||
@@ -33,6 +33,8 @@ const isNamed = (path) =>
     isPlainValue(path.node.right)) ||
   // a furniture model is a drawing: its coordinates are the drawing
   (path.isObjectMethod() && ['build', 'draw'].includes(path.node.key.name)) ||
+  // drawMap(), or const draw = () => …: a picture on a canvas
+  (path.isFunction() && /^draw/.test(path.node.id?.name ?? path.parent.id?.name ?? '')) ||
   path.isObjectProperty() ||
   path.isNewExpression() ||
   (path.isVariableDeclarator() && /^[A-Z][A-Z0-9_]+$/.test(path.node.id.name ?? '')) ||

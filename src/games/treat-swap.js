@@ -1,4 +1,5 @@
 /** Treat swap: swap two neighbors to line up three of the same treat. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { loseGame, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { buttonBar, hintButton } from './brain-teasers.js';
 import { TREATS, afterMoment, createBoard, drawTreat, panel, playFrames } from './game-canvas.js';
@@ -10,6 +11,9 @@ const SIZE = 7;
 const CELL = 44;
 const FALL_SPEED = 13;
 const SWIPE = 18;
+const LINE = 3;
+/** At the start the lower rows land a little earlier. */
+const STAGGER = 0.3;
 const PAUSE_BETWEEN_MATCHES = 0.16;
 const KEY_STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -SIZE, ArrowDown: SIZE };
 
@@ -53,13 +57,12 @@ function createTreats(kinds) {
 }
 
 export function treatSwap(level) {
-  const kinds = level < 6 ? 5 : 6;
-  const goal = 30 + Math.min(level, 16) * 3;
-  let moves = 15 + Math.floor(Math.min(level, 16) / 3);
+  const { kinds, goal, moves: allowed } = GAME_LEVELS.swap(level);
+  let moves = allowed;
   let collected = 0;
   let board = createTreats(kinds);
   /** How far above its place each treat still is, in cells. */
-  let above = board.map((_, i) => SIZE - ((i / SIZE) | 0) * 0.3);
+  let above = board.map((_, i) => SIZE - ((i / SIZE) | 0) * STAGGER);
   let chosen = -1;
   let hinted = [];
   let wait = 0;
@@ -121,16 +124,18 @@ export function treatSwap(level) {
       collected += matches.size;
       for (const cell of matches) board[cell] = -1;
       sound.coin();
-      if (matches.size > 3) setGameMood('yay');
+      if (matches.size > LINE) setGameMood('yay');
       letFall();
       report();
       wait = PAUSE_BETWEEN_MATCHES;
     } else if (collected >= goal) {
       isOver = true;
-      afterMoment(KEY, 400, () => winGame(KEY, `${collected} treats, with ${moves} swaps to spare!`));
+      afterMoment(KEY, RESULT_AFTER.soon, () =>
+        winGame(KEY, `${collected} treats, with ${moves} swaps to spare!`),
+      );
     } else if (moves < 1) {
       isOver = true;
-      afterMoment(KEY, 600, () =>
+      afterMoment(KEY, RESULT_AFTER.soon, () =>
         loseGame(KEY, `So close: ${collected} of ${goal}. The treats get mixed again.`),
       );
     } else if (!findMove(board)) {

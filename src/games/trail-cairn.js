@@ -1,4 +1,5 @@
 /** Trail cairn: move the stone tower, one stone at a time, never a big stone on a small one. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { loseGame, setGameBody, setGameMessage, setGameMood, winGame } from './arcade.js';
 import { buttonBar, hintButton } from './brain-teasers.js';
 import { afterMoment, createBoard, oval, panel } from './game-canvas.js';
@@ -39,11 +40,11 @@ function createPiles(stones, isScattered) {
 }
 
 export function trailCairn(level) {
-  const stones = Math.min(7, 3 + Math.floor((level + 1) / 2));
+  const { stones, spareMoves, isScattered } = GAME_LEVELS.cairn(level);
   let piles;
-  do piles = createPiles(stones, level % 2 === 1);
+  do piles = createPiles(stones, isScattered);
   while (movesNeeded(piles) < 2 ** (stones - 1) - 1);
-  let movesLeft = movesNeeded(piles) + Math.max(1, 7 - Math.floor(level / 2));
+  let movesLeft = movesNeeded(piles) + spareMoves;
   let lifted = -1;
   let hinted = null;
   let isOver = false;
@@ -52,7 +53,7 @@ export function trailCairn(level) {
     BOARD.height,
     'Three places for stones. The keys 1, 2 and 3 pick a place.',
   );
-  const middle = (place) => (place + 0.5) * (BOARD.width / PLACES);
+  const middle = (place) => ((place * 2 + 1) * BOARD.width) / (PLACES * 2);
 
   const draw = () => {
     ctx.fillStyle = '#cfe6f2';
@@ -118,10 +119,14 @@ export function trailCairn(level) {
     draw();
     if (piles[GOAL].length === stones) {
       isOver = true;
-      afterMoment(KEY, 600, () => winGame(KEY, 'A fine cairn. Now everyone can find the trail!'));
+      afterMoment(KEY, RESULT_AFTER.soon, () =>
+        winGame(KEY, 'A fine cairn. Now everyone can find the trail!'),
+      );
     } else if (movesLeft < 1) {
       isOver = true;
-      afterMoment(KEY, 700, () => loseGame(KEY, 'Out of moves, and the stones roll back down.'));
+      afterMoment(KEY, RESULT_AFTER.soon, () =>
+        loseGame(KEY, 'Out of moves, and the stones roll back down.'),
+      );
     }
   };
 

@@ -1,4 +1,5 @@
 /** Treat jars: pour until every jar holds one kind of treat. */
+import { GAME_LEVELS, RESULT_AFTER } from '../config/game-levels.js';
 import { setGameBody, setGameMessage, setGameMood, shuffle, winGame } from './arcade.js';
 import { buttonBar, hintButton } from './brain-teasers.js';
 import { afterMoment } from './game-canvas.js';
@@ -86,7 +87,7 @@ function createJars(kinds) {
 }
 
 export function treatJars(level) {
-  const kinds = Math.min(KINDS.length, 3 + Math.ceil(level / 2));
+  const { kinds } = GAME_LEVELS.jars(level);
   const start = createJars(kinds);
   let jars = start;
   let chosen = -1;
@@ -125,7 +126,7 @@ export function treatJars(level) {
     if (isSorted(jars[to])) setGameMood('yay');
     if (isFinished(jars)) {
       isOver = true;
-      afterMoment(KEY, 600, () => winGame(KEY, `Every jar sorted in ${history.length} pours!`));
+      afterMoment(KEY, RESULT_AFTER.soon, () => winGame(KEY, `Every jar sorted in ${history.length} pours!`));
     }
     return true;
   };
