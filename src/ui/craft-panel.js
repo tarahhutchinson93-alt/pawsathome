@@ -3,7 +3,8 @@ import { sound } from '../audio/sound-effects.js';
 import { CRAFT_BASES, CRAFT_LIMITS, CRAFT_OBJECTS, CRAFT_PAINTS } from '../config/crafts.js';
 import { byId } from '../core/helpers.js';
 import { ART_SIZE, DESIGNS, craftTitle, drawCraft } from '../crafts/designs.js';
-import { keptCrafts, toggleOnShelf } from '../crafts/keepsakes.js';
+import { whereIs } from '../crafts/display.js';
+import { keptCrafts, ownsShelf, toggleOnShelf } from '../crafts/keepsakes.js';
 import { petsHere } from '../house/travel.js';
 import { saveGame } from '../save/game-save.js';
 import { craftOrder } from '../state/craft-order.js';
@@ -37,11 +38,12 @@ export function orderedCraft() {
     n: makers.map((pet) => pet.data.name),
     b: craftOrder.base,
     u: Date.now(),
-    on: 1,
+    on: 0,
+    at: null,
   };
 }
 
-function artCanvasFor(craft) {
+export function artCanvasFor(craft) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = ART_SIZE;
   canvas.style.background = craft.b;
@@ -61,6 +63,12 @@ function swatches(name, colors, current, choose) {
   return [sectionHeading(name), row];
 }
 
+/** On and off the keepsake shelf. Everything else is under Decorate. */
+function moveFromPanel(craft) {
+  if (craft.at || !ownsShelf()) return 'Choose a place for it under Decorate, Crafts.';
+  return toggleOnShelf(craft) ? '' : `The shelf holds ${CRAFT_LIMITS.onShelf}. Tap one to take it off first.`;
+}
+
 function gallery() {
   const crafts = keptCrafts();
   if (!crafts.length) return [];
@@ -71,9 +79,7 @@ function gallery() {
         'button',
         null,
         () => {
-          byId('crN').textContent = toggleOnShelf(craft)
-            ? ''
-            : `The shelf holds ${CRAFT_LIMITS.onShelf}. Tap one to take it off first.`;
+          byId('crN').textContent = moveFromPanel(craft);
           sound.pop();
           saveGame();
           drawCraftPanel();
@@ -83,7 +89,7 @@ function gallery() {
       button.append(
         artCanvasFor(craft),
         document.createTextNode(craftTitle(craft)),
-        createElement('span', craft.on ? 'On the shelf' : 'Put away'),
+        createElement('span', whereIs(craft)),
       );
       return button;
     }),

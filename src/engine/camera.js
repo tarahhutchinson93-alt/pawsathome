@@ -178,7 +178,7 @@ function frameWholeRoom(shot, amount) {
   shot.shiftY = lerp(shot.shiftY, shot.hasSidePanel ? 0 : view.height * wholeRoom.panelShare, amount);
 }
 
-const WALL_TABS = ['wall', 'win', 'more'];
+const WALL_TABS = ['wall', 'win', 'more', 'craft'];
 
 function frameDecorating(shot) {
   const { decorate } = CAMERA;

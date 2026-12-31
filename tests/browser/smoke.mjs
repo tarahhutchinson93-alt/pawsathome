@@ -274,6 +274,48 @@ try {
   assert.deepEqual(games.broken, []);
   console.log(`games: ${games.count}`);
 
+  const shown = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [
+      { keepCraft, keptCrafts },
+      display,
+      { deliverFurniture, openDecor, closeDecor, stowItem },
+      { decorator },
+      { roomState },
+    ] = await Promise.all(
+      ['crafts/keepsakes', 'crafts/display', 'house/decorating', 'state/decorator', 'state/room-state'].map(
+        load,
+      ),
+    );
+    keepCraft({
+      o: 'mug',
+      d: 'print',
+      k: 'paw',
+      a: ['dog'],
+      c: ['#e0564c'],
+      n: ['Test'],
+      b: '#fffaf0',
+      u: 1,
+      on: 0,
+      at: null,
+    });
+    const [craft] = keptCrafts();
+    const places = [display.whereIs(craft)];
+    display.hangOnWall(craft);
+    places.push(display.whereIs(craft));
+    openDecor();
+    deliverFurniture('craftshelf');
+    display.standOnFurniture(craft);
+    places.push(craft.at.k);
+    decorator.selected = roomState.items.find((item) => item.k === craft.at.k);
+    stowItem();
+    places.push(display.whereIs(craft));
+    closeDecor();
+    return places;
+  });
+  assert.deepEqual(shown, ['In storage', 'On the wall · Living room', 'craftshelf', 'In storage']);
+  console.log('showing crafts: fine');
+
   const wardrobe = await page.evaluate(async () => {
     const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
     const [{ WARDROBE_ITEMS }, { session }] = await Promise.all(

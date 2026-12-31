@@ -462,7 +462,7 @@ export function createFurnitureItem(a) {
   return it;
 }
 
-export function buildRoom() {
+export const buildRoom = extensible(function () {
   for (let i = snowMaterials.length; i--;) {
     if (snowMaterials[i][0].userData.win) {
       snowMaterials.splice(i, 1);
@@ -510,7 +510,7 @@ export function buildRoom() {
   settle();
   updateRoomLights();
   buildNavGrid();
-}
+});
 
 export function createPicture(x, y, w, h, c0, c1) {
   const t =

@@ -11,6 +11,7 @@
  *     build: (color) => model,         // facing the viewer
  *     *use(pet, item) { ... },         // what happens
  *     isForResting: true,              // instead of `use`: pets sit, nap and bounce on it (needs height and seats)
+ *     craftSpots: [[x, y, z]],         // optional: where crafts can stand
  *     isFlat: true,                    // a rug: no `use`, and other things can stand on it
  *     animate: (parts, dt, now) => {}, // optional, every frame, with the model's userData
  *   }
@@ -41,6 +42,7 @@ export function defineFurniture(piece) {
       : { use: isForResting ? 'rest' : key, like: [piece.likedBy.dog, piece.likedBy.cat] }),
     ...(height !== undefined && { h: height }),
     ...(seats && { sp: seats }),
+    ...(piece.craftSpots && { craftSpots: piece.craftSpots }),
   };
   if (piece.isFlat) return;
   if (!isForResting) FURNITURE_USES[key] = piece.use;

@@ -83,13 +83,18 @@ const OBJECTS = {
   ornament(craft) {
     const heart = extrude(heartShape(0.17), 0.03, matte(craft.b), 0.012);
     heart.position.set(0, 0.17, 0);
+    const gold = matte('#d9b25a');
+    const stand = group(
+      cylinder(0.01, 0.01, 0.4, gold, -0.18, 0.2, -0.02, 8),
+      roundedBox(0.2, 0.012, 0.012, 0.004, gold, -0.09, 0.39, -0.01),
+      cylinder(0.09, 0.1, 0.02, gold, -0.14, 0.01, 0, 24),
+    );
+    stand.userData.isStand = true;
     return group(
       heart,
-      torus(0.035, 0.008, matte('#d9b25a'), 0, 0.32, 0.015),
-      cylinder(0.01, 0.01, 0.4, matte('#d9b25a'), -0.18, 0.2, -0.02, 8),
-      roundedBox(0.2, 0.012, 0.012, 0.004, matte('#d9b25a'), -0.09, 0.39, -0.01),
-      cylinder(0.09, 0.1, 0.02, matte('#d9b25a'), -0.14, 0.01, 0, 24),
+      torus(0.035, 0.008, gold, 0, 0.32, 0.015),
       flatArt(craft, 0.2, 0, 0.18, 0.047),
+      stand,
     );
   },
 };

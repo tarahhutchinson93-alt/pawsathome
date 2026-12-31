@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { sound } from '../audio/sound-effects.js';
 import { BOWLS } from '../config/bowls.js';
 import { CAMERA } from '../config/camera.js';
+import { extensible } from '../core/extensible.js';
 import { byId, clamp, color, vec3 } from '../core/helpers.js';
 import { wholeRoomAmount } from '../engine/camera.js';
 import { canvas, roomGroup, scene } from '../engine/renderer.js';
@@ -201,6 +202,7 @@ export function closeDecor() {
     revertItem(decorator.selected);
   }
   decorator.selected = null;
+  decorator.craft = null;
   drawSelectionRing();
   byId('decor').hidden = true;
   furnitureThumbnailTools = [];
@@ -238,7 +240,7 @@ export function pickItem(it) {
   drawDecor();
 }
 
-export function dropItem() {
+export const dropItem = extensible(function () {
   if (!decorator.selected) {
     return;
   }
@@ -252,7 +254,7 @@ export function dropItem() {
     sound.pop();
     saveGame();
   }
-}
+});
 
 export let decorNoteTimer = 0;
 
@@ -342,7 +344,7 @@ export function addFurn(k) {
   saveGame();
 }
 
-export function stowItem() {
+export const stowItem = extensible(function () {
   if (!decorator.selected) {
     return;
   }
@@ -356,7 +358,7 @@ export function stowItem() {
   sound.pop();
   drawDecor();
   saveGame();
-}
+});
 
 export function recolorItem(i) {
   const it = decorator.selected;
@@ -467,7 +469,7 @@ function shelfPicker() {
   return row;
 }
 
-export function drawDecor() {
+export const drawDecor = extensible(function () {
   const h = currentHome();
   const L = byId('dItems');
   const top = L.scrollTop;
@@ -484,6 +486,7 @@ export function drawDecor() {
       ['win', 'Windows'],
       ['more', 'Finishing'],
       ['size', 'Space'],
+      ['craft', 'Crafts'],
     ].map(([k, n]) => {
       const b = createElement(
         'button',
@@ -640,9 +643,9 @@ export function drawDecor() {
       preventScroll: true,
     });
   }
-}
+});
 
-export function decorDown() {
+export const decorDown = extensible(function () {
   const h = raycaster
     .intersectObjects(
       roomState.items.map((i) => i.o),
@@ -680,9 +683,9 @@ export function decorDown() {
         z: 0,
       };
   return true;
-}
+});
 
-export function decorMove() {
+export const decorMove = extensible(function () {
   if (!decorator.drag || !decorator.selected) {
     return;
   }
@@ -698,7 +701,7 @@ export function decorMove() {
   );
   decorator.selected.o.position.z = clamp(s(f.z - decorator.drag.z), roomState.backZ, 2.8);
   drawSelectionRing();
-}
+});
 
 export function turnItem() {
   if (!decorator.selected) {

@@ -39,36 +39,42 @@ export function stockShelf(holder) {
   });
 }
 
-function restockShelves() {
+export function restockShelves() {
   for (const item of roomState.items) if (item.k === SHELF_KEY) stockShelf(item.o.userData.holder);
 }
 
-const ownsShelf = () =>
+export const ownsShelf = () =>
   savedGame.store[SHELF_KEY] > 0 ||
   Object.values(savedGame.homes).some((home) => home.it.some(([key]) => key === SHELF_KEY));
 
-/** Adds a craft. The first one comes with a shelf. Returns a sentence about where it went. */
-export function keepCraft(craft) {
-  const kept = [craft, ...keptCrafts()];
-  if (kept.length > CRAFT_LIMITS.kept) kept.length = CRAFT_LIMITS.kept;
-  kept
-    .filter(({ on }) => on)
-    .slice(CRAFT_LIMITS.onShelf)
-    .forEach((oldest) => (oldest.on = 0));
-  savedGame.crafts = kept;
-  if (ownsShelf()) {
-    restockShelves();
-    return 'It’s on your keepsake shelf.';
+/** Keeps the newest. When there are too many, one that is in storage goes first. */
+function makeRoom(crafts) {
+  while (crafts.length > CRAFT_LIMITS.kept) {
+    const stored = crafts.findLastIndex((craft) => !craft.on && !craft.at);
+    crafts.splice(stored > 0 ? stored : crafts.length - 1, 1);
   }
-  return deliverFurniture(SHELF_KEY)
-    ? 'Here’s a keepsake shelf to show it on.'
-    : 'You also got a keepsake shelf. It’s in storage, under Decorate.';
+  return crafts;
 }
 
-/** Puts a craft on the shelf or takes it off. Returns false when the shelf is full. */
-export function toggleOnShelf(craft) {
+/** Puts a new craft in storage. The first one comes with a keepsake shelf. */
+export function keepCraft(craft) {
+  const isFirst = !keptCrafts().length && !ownsShelf();
+  savedGame.crafts = makeRoom([craft, ...keptCrafts()]);
+  if (isFirst) deliverFurniture(SHELF_KEY);
+}
+
+/** Puts a craft on the keepsake shelf. Returns false when the shelf is full. */
+export function showOnShelf(craft) {
   if (!craft.on && shownCrafts().length >= CRAFT_LIMITS.onShelf) return false;
-  craft.on = craft.on ? 0 : 1;
+  craft.on = 1;
+  restockShelves();
+  return true;
+}
+
+/** Takes a craft off the keepsake shelf, or puts it there. Returns false when the shelf is full. */
+export function toggleOnShelf(craft) {
+  if (!craft.on) return showOnShelf(craft);
+  craft.on = 0;
   restockShelves();
   return true;
 }

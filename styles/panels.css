@@ -1604,3 +1604,25 @@
 .orders.shelf button:disabled {
   opacity: 0.4;
 }
+
+/* placing crafts */
+#dCraft {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+#dCraft .acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#dCraft .acts button {
+  min-height: 44px;
+  border-radius: 14px;
+  background: #fff;
+}
+#decor.folded #dCraft {
+  display: none;
+}

@@ -112,6 +112,11 @@ Put everything that never moves in one group and pass it to `mergeScenery` (`src
 
 Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. The line the train follows is in `railway.js`: add a bend or a hump to `BENDS`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
 
+### Furniture that shows crafts
+
+Give a piece `craftSpots: [[x, y, z]]` and add its key to `CRAFT_DISPLAY.surfaces` in `src/config/crafts.js`. Without
+`craftSpots`, flat places on its top are found by themselves. Where each craft is lives in `src/crafts/display.js`.
+
 ### A stop at the end of an outing
 
 Add an entry to `STOPS` in `src/outings/stops/index.js`: where it stands, what is solid, what to tap. The place grows to

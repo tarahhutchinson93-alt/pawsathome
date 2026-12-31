@@ -10,7 +10,10 @@ import { vec3 } from '../../core/helpers.js';
 import { HALF_PI, seconds } from '../../core/units.js';
 import { craftModel } from '../../crafts/craft-models.js';
 import { ART_SIZE, craftTitle, designOf, drawCraft } from '../../crafts/designs.js';
-import { keepCraft } from '../../crafts/keepsakes.js';
+import { hangOnWall, hasFurnitureSpot, standOnFurniture } from '../../crafts/display.js';
+import { keepCraft, ownsShelf, showOnShelf } from '../../crafts/keepsakes.js';
+import { saveGame } from '../../save/game-save.js';
+import { pickOne } from '../outings/countryside-activities.js';
 import { matte } from '../../engine/materials.js';
 import { emitParticles } from '../../engine/particles.js';
 import { scene } from '../../engine/renderer.js';
@@ -44,6 +47,7 @@ const POT_GAP = 0.36;
 const ONLOOKERS = { x: 2.4, z: -0.4 };
 const PRESS_SECONDS = { nose: 0.55, paw: 0.4 };
 const VIEW = { width: 2.4, follow: 0.4 };
+const STORED = 'It’s in storage: Decorate, then Crafts.';
 const PRAISE = ['Oh, that is a good one.', 'Beautiful. Hold still…', 'And the finishing touch!'];
 
 /** The board on the floor: paper that shows the picture so far, and little pots of paint. */
@@ -147,6 +151,24 @@ function* showResult(pet, craft) {
   }
 }
 
+/** Storage, unless you would like to see it right away. */
+function* choosePlace(craft) {
+  const places = [
+    ['Hang it on the wall', () => hangOnWall(craft) && 'Up it goes! Move it under Decorate, Crafts.'],
+    ['Put it on a shelf', () => standOnFurniture(craft) && 'It looks right at home there.'],
+    ['Keepsake shelf', () => showOnShelf(craft) && 'On the keepsake shelf, for everyone to see.'],
+    ['Keep it in storage', () => STORED],
+  ].filter(([label]) =>
+    label === 'Put it on a shelf' ? hasFurnitureSpot() : label !== 'Keepsake shelf' || ownsShelf(),
+  );
+  const choice = yield* pickOne(
+    'Where should it go?',
+    places.map(([label]) => label),
+  );
+  say(places[choice][1]() || `No free spot. ${STORED}`);
+  saveGame();
+}
+
 export function* makeCraft(pet) {
   holdPose(pet, 'sit');
   let craft;
@@ -197,10 +219,11 @@ export function* makeCraft(pet) {
     emitParticles('heart', vec3(PAPER.x, 0.4, PAPER.z), 4);
     yield seconds(1.6);
     yield* showResult(pet, craft);
-    const whereItWent = keepCraft(craft);
+    keepCraft(craft);
     writeDiary(`We made a keepsake: ${craftTitle(craft)}.`);
     earnCoins(REWARDS.makeCraft.coins + onTime, 'craft', REWARDS.makeCraft.cooldownSeconds);
-    say(whereItWent);
+    saveGame();
+    yield* choosePlace(craft);
     makers.forEach((maker) => changeNeed(maker, 'clean', -4));
     yield* celebrate(pet, 12);
   } finally {

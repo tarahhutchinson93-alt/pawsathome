@@ -90,6 +90,8 @@ import { setup as setupBistroActivities } from '../activities/cafe/index.js';
 import { setup as setupLivingWithIt } from '../pets/care/living-with-it.js';
 import { setup as setupPracticeTogether } from '../activities/home/practice-together.js';
 import { setup as setupCareGearList } from '../ui/care-gear-list.js';
+import { setup as setupCraftDisplay } from '../crafts/display.js';
+import { setup as setupCraftPlacing } from '../ui/craft-display.js';
 import { setup as setupStops } from '../outings/stops/index.js';
 import { setup as setupStopActivities } from '../activities/stops/index.js';
 import { setup as setupLeaveButton } from '../ui/leave-button.js';
@@ -186,6 +188,8 @@ export const FEATURES = [
   setupMakeCraft,
   setupPlayDates,
   setupFriendBook,
+  setupCraftDisplay,
+  setupCraftPlacing,
   setupStops,
   setupStopActivities,
   setupLivingWithIt,
