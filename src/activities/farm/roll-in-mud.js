@@ -12,6 +12,7 @@ import { clock } from '../../state/clock.js';
 
 export function* rollInMud(pet) {
   const g = OUTINGS.farm.crit.find((q) => q.k === 'pig');
+  if (!g) return;
   const cl = (pet.model.cat && pet.data.breed !== 'van') || hasPersonality(pet, 'proud');
   walkTo(pet, cl ? -2.35 : -3.1, cl ? 0.9 : 0.75, true);
   yield untilStill(pet);

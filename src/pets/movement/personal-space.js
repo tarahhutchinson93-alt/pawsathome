@@ -15,6 +15,7 @@ import {
 } from '../../house/pathfinding.js';
 import { inMiddle, stageNow } from '../behavior/decisions.js';
 import { Pet } from '../pet.js';
+import { clock } from '../../state/clock.js';
 import { isPetFree } from '../social/together.js';
 
 export let walkDirectly;
@@ -80,7 +81,12 @@ export const BODY_CIRCLES = [
   [-0.03, 0.28],
 ];
 
+/** Wedged between a friend and the furniture, a pet pushes through for a moment instead of giving up. */
+const SQUEEZE = { afterTries: 2, seconds: 1.6, notWithin: 0.8 };
+export const isSqueezing = (pet) => pet.activity === 'walk' && pet.squeezeUntil > clock.now;
+
 export const keepDistance = extensible(function (pet, dt) {
+  if (isSqueezing(pet)) return;
   let hit = false;
   for (const other of nearbyPets(pet)) {
     if (pet.activity === 'eat') {
@@ -160,6 +166,8 @@ export function setup() {
       return;
     }
     this.stN++;
+    const isNearlyThere = Math.hypot(this.to.x - this.pos.x, this.to.z - this.pos.z) < SQUEEZE.notWithin;
+    if (this.stN >= SQUEEZE.afterTries && !isNearlyThere) this.squeezeUntil = clock.now + SQUEEZE.seconds;
     if (this.stN > 3) {
       this.t = -1;
       return;
@@ -170,6 +178,7 @@ export function setup() {
   };
   /* steer round anyone in the way */
   Pet.prototype.avoid = function (yaw) {
+    if (isSqueezing(this)) return 0;
     let add = 0;
     const dt = this.to ? Math.hypot(this.to.x - this.pos.x, this.to.z - this.pos.z) : 9;
     for (const q of nearbyPets(this)) {

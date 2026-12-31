@@ -82,6 +82,7 @@ import { setup as setupZoo } from '../outings/zoo/index.js';
 import { setup as setupZooActivities } from '../activities/zoo/index.js';
 import { setup as setupBistro } from '../outings/cafe/index.js';
 import { setup as setupBistroActivities } from '../activities/cafe/index.js';
+import { setup as setupLeaveButton } from '../ui/leave-button.js';
 import { setup as setupBootstrap } from './bootstrap.js';
 
 /** Every feature that registers something at start-up. Order matters: later features may extend earlier ones. */
@@ -170,5 +171,6 @@ export const FEATURES = [
   setupMakeCraft,
   setupPlayDates,
   setupFriendBook,
+  setupLeaveButton,
   setupBootstrap,
 ];

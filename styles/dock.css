@@ -102,3 +102,20 @@
   box-shadow: 0 4px 0 #ae9572;
   cursor: default;
 }
+#leave {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 18px 6px 12px;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 800;
+}
+#leave[hidden] {
+  display: none;
+}
+#leave svg {
+  width: 20px;
+  height: 20px;
+}

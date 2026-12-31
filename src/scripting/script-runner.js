@@ -5,6 +5,7 @@ import { clamp, randomBetween, vec3 } from '../core/helpers.js';
 import { freeCell } from '../house/pathfinding.js';
 import { currentPlaceKey } from '../house/travel.js';
 import { Pet } from '../pets/pet.js';
+import { clock } from '../state/clock.js';
 
 export const scripts = [];
 
@@ -19,6 +20,7 @@ export function playScript(ps, gen, end) {
     w: 0,
     end,
     to: 0,
+    startedAt: clock.now,
   };
   ps.forEach((pet) => {
     pet.script = s;

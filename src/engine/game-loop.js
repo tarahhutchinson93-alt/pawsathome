@@ -38,7 +38,7 @@ import { updateAging } from '../pets/growth/aging.js';
 import { updateDueBirthdays } from '../pets/growth/birthdays.js';
 import { paintPet } from '../pets/lookalike/paintbrush.js';
 import { updateBall } from '../pets/movement/ball-play.js';
-import { keepDistance } from '../pets/movement/personal-space.js';
+import { isSqueezing, keepDistance } from '../pets/movement/personal-space.js';
 import { needDrain, updateMoods } from '../pets/personality/personas.js';
 import { saveGame, savedGame } from '../save/game-save.js';
 import { pushToCloud } from '../save/save-sync.js';
@@ -323,6 +323,7 @@ export function updatePets(dt) {
         session.mode === 'play' &&
         navGrid &&
         !(pet.nudgeTime > 0) &&
+        !isSqueezing(pet) &&
         blocked(pet.pos.x, pet.pos.z) &&
         !blocked(ox0, oz0)
       ) {

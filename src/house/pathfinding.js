@@ -55,6 +55,41 @@ export function isInsideObstacle(obstacles, x, z, margin) {
   });
 }
 
+/**
+ * Gaps walled in by furniture count as furniture: a pet that hopped down into one could never walk
+ * out again. Only the largest open area stays open.
+ */
+function closePockets(cells, across, deep) {
+  const areaOf = new Int32Array(cells.length);
+  const sizes = [0];
+  for (let start = 0; start < cells.length; start++) {
+    if (cells[start] || areaOf[start]) continue;
+    const area = sizes.length;
+    const queue = [start];
+    areaOf[start] = area;
+    for (const cell of queue) {
+      const column = cell % across;
+      const row = (cell - column) / across;
+      const neighbors = [
+        column > 0 && cell - 1,
+        column < across - 1 && cell + 1,
+        row > 0 && cell - across,
+        row < deep - 1 && cell + across,
+      ];
+      for (const next of neighbors) {
+        if (next === false || cells[next] || areaOf[next]) continue;
+        areaOf[next] = area;
+        queue.push(next);
+      }
+    }
+    sizes.push(queue.length);
+  }
+  const largest = sizes.indexOf(Math.max(...sizes));
+  areaOf.forEach((area, cell) => {
+    if (area && area !== largest) cells[cell] = 1;
+  });
+}
+
 export function buildNavGrid() {
   const b = walkableBounds();
   const nx = Math.round((b.x1 - b.x0) / NAV_CELL_SIZE) + 1;
@@ -71,6 +106,7 @@ export function buildNavGrid() {
       }
     }
   }
+  closePockets(g, nx, nz);
   navGrid = {
     b,
     nx,
