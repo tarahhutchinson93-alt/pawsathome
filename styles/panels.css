@@ -1468,3 +1468,39 @@
   min-height: 0;
   top: auto;
 }
+#fitting {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 8px 8px 14px;
+  border-radius: 16px;
+  background: var(--soft);
+}
+#fitting[hidden] {
+  display: none;
+}
+/* one row at the bottom at a time, so the clothes keep their space */
+#fitting:not([hidden]) + footer {
+  display: none;
+}
+#fitting p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.25;
+}
+#fitting span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+#fitting button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+#fitBuy:disabled {
+  opacity: 0.45;
+}

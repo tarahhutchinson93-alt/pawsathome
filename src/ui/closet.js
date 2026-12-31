@@ -12,7 +12,7 @@ import { rebuildPet } from '../pets/growth/aging.js';
 import { strokes } from '../pets/lookalike/paintbrush.js';
 import { colorEditorRows, specOfPet } from '../pets/lookalike/photo-maker.js';
 import { Pet } from '../pets/pet.js';
-import { saveGame, savedGame } from '../save/game-save.js';
+import { saveGame } from '../save/game-save.js';
 import { stopAll } from '../scripting/script-runner.js';
 import { closet } from '../state/closet.js';
 import { graphics } from '../state/graphics.js';
@@ -21,10 +21,10 @@ import { props } from '../state/props.js';
 import { session } from '../state/session.js';
 import { view } from '../state/view.js';
 import { leaveColorEditor } from './adoption.js';
+import { drawFittingBar, isOwned, putBack, tryOn } from './fitting-room.js';
 import { createElement, updateHud } from './hud.js';
 import { ITEMS_BY_ID, WARDROBE_ITEMS, WARDROBE_SLOTS } from '../wardrobe/base-items.js';
 import {
-  closetNote,
   drawSavedDesigns,
   drawSavedLooks,
   drawStudio,
@@ -51,6 +51,7 @@ export function openCloset() {
   session.closetPet = session.selectedPet;
   setScene();
   props.bowls.visible = false;
+  putBack(session.selectedPet);
   session.selectedPet.undress(false);
   session.selectedPet.pos.set(1.75, 0, -0.35);
   session.selectedPet.ground();
@@ -71,7 +72,7 @@ export function openCloset() {
 }
 
 export function drawCloset() {
-  const w = session.selectedPet.data.wear;
+  const w = session.selectedPet.outfit();
   const bd = petBodyKey(session.selectedPet);
   const fid = document.activeElement && document.activeElement.id;
   const top = byId('items').scrollTop;
@@ -128,6 +129,7 @@ export function drawCloset() {
   } else {
     closetTabItems(w, bd);
   }
+  drawFittingBar();
   byId('items').scrollTop = top;
   if (fid && byId(fid)) {
     byId(fid).focus({
@@ -141,6 +143,8 @@ export function rebuildClosetPet() {
   const k = o.model.dk;
   const G = o.model.g;
   session.selectedPet = rebuildPet(session.selectedPet);
+  session.selectedPet.tryingOn = o.tryingOn;
+  session.selectedPet.dress();
   if (k && G !== session.selectedPet.model.g && !pets.some((p) => p.model.g === G)) {
     delete dyedBodies[k];
     if (o.data.breed.startsWith('pic:')) {
@@ -176,9 +180,10 @@ export function closetTabItems(w, bd) {
     ...WARDROBE_ITEMS.filter(
       (i) => i.slot === sk && (sk !== 'body' || !!i.gown === (closet.slot === 'gown')),
     ).map((it) => {
-      const own = !it.price || savedGame.owned.includes(it.id);
+      const own = isOwned(it);
+      const { tryingOn } = session.selectedPet;
       const on = w[sk] && w[sk].id === it.id;
-      const b = createElement('button', null, () => toggleItem(it), !!on);
+      const b = createElement('button', null, () => (own ? toggleItem(it) : tryOn(it)), !!on);
       const c = document.createElement('canvas');
       c.width = c.height = 160;
       thumbInto(
@@ -194,7 +199,8 @@ export function closetTabItems(w, bd) {
       );
       b.append(c, document.createTextNode(it.n));
       if (!own) {
-        const s = createElement('span', it.price + ' coins');
+        const isTrying = tryingOn[sk]?.id === it.id;
+        const s = createElement('span', isTrying ? `Trying on · ${it.price}` : `${it.price} coins`);
         b.append(s);
       }
       return b;
@@ -227,20 +233,13 @@ export function closetTabItems(w, bd) {
   );
 }
 
+/** Something the player owns goes on, or comes off. */
 export const toggleItem = extensible(function (it) {
   const w = session.selectedPet.data.wear;
+  putBack(session.selectedPet, it.slot);
   if (w[it.slot] && w[it.slot].id === it.id) {
     delete w[it.slot];
   } else {
-    if (it.price && !savedGame.owned.includes(it.id)) {
-      if (savedGame.coins < it.price) {
-        closetNote('Needs ' + (it.price - savedGame.coins) + ' more coins');
-        return;
-      }
-      savedGame.coins -= it.price;
-      savedGame.owned.push(it.id);
-      sound.coin();
-    }
     w[it.slot] = {
       id: it.id,
       c: 0,

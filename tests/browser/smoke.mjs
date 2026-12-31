@@ -205,6 +205,32 @@ try {
       friends: friendList().length,
     };
   });
+  const fitting = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [{ openCloset }, { savedGame }, { session }, { tryOn }, { ITEMS_BY_ID }] = await Promise.all(
+      ['ui/closet', 'save/game-save', 'state/session', 'ui/fitting-room', 'wardrobe/base-items'].map(load),
+    );
+    openCloset();
+    savedGame.coins = 500;
+    tryOn(ITEMS_BY_ID.party);
+    const afterTrying = [savedGame.coins, Boolean(session.selectedPet.data.wear.hat)];
+    document.querySelector('#fitBuy').click();
+    const afterBuying = [savedGame.coins, session.selectedPet.data.wear.hat?.id];
+    tryOn(ITEMS_BY_ID.hoodie);
+    document.querySelector('#clX').click();
+    const afterLeaving = [
+      savedGame.owned.includes('hoodie'),
+      Object.keys(session.selectedPet.tryingOn).length,
+    ];
+    return { afterTrying, afterBuying, afterLeaving };
+  });
+  assert.deepEqual(fitting, {
+    afterTrying: [500, false],
+    afterBuying: [500 - 20, 'party'],
+    afterLeaving: [false, 0],
+  });
+  console.log('trying clothes on: fine');
+
   assert.deepEqual(made, { crafts: 1, hadGuest: true, guestWentHome: true, friends: 1 });
   console.log('crafts and play dates: fine');
 

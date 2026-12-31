@@ -398,6 +398,7 @@ export class Pet {
     this.flip = new THREE.Group();
     this.root.add(this.flip);
     this.bones = {};
+    this.tryingOn = {};
     for (const n of BONE_NAMES) {
       const b = (this.bones[n] = new THREE.Bone());
       const p = BONE_PARENTS[n];
@@ -693,6 +694,10 @@ export class Pet {
       r,
     }));
   }
+  /** What it has on right now, with anything it is only trying on over its own clothes. */
+  outfit() {
+    return { ...this.data.wear, ...this.tryingOn };
+  }
   dress() {
     for (const o of this.worn) {
       if (o.parent) {
@@ -708,8 +713,9 @@ export class Pet {
     this.wings = [];
     this.kinds = [];
     this.neckwearPieces = [];
+    const outfit = this.outfit();
     for (const [slot] of WARDROBE_SLOTS) {
-      const w = this.data.wear[slot];
+      const w = outfit[slot];
       if (!w || !ITEMS_BY_ID[w.id]) {
         continue;
       }

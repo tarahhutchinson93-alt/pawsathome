@@ -12,6 +12,7 @@ import { petBodyKey } from '../pets/breeds/fur-colors.js';
 import { saveGame, savedGame } from '../save/game-save.js';
 import { closet } from '../state/closet.js';
 import { session } from '../state/session.js';
+import { putBack } from '../ui/fitting-room.js';
 import { drawCloset, thumbnailCache } from '../ui/closet.js';
 import { createElement } from '../ui/hud.js';
 import { ICONS, svgIcon } from '../ui/icons.js';
@@ -210,6 +211,7 @@ export function putOn(d) {
       delete w[s];
     }
   }
+  putBack(session.selectedPet, slotOfDesign(d));
   w[slotOfDesign(d)] = wornDesign(d);
   session.selectedPet.dress();
 }
@@ -443,9 +445,9 @@ export function drawSavedDesigns() {
           [closet.slot]: wornDesign(d),
         },
         closet.slot,
-        !!(w && w.d && w.data.id === d.id),
+        !!(w && w.d && w.d.id === d.id),
         () => {
-          if (w && w.d && w.data.id === d.id) {
+          if (w && w.d && w.d.id === d.id) {
             delete session.selectedPet.data.wear[closet.slot];
           } else {
             putOn(d);
@@ -472,6 +474,9 @@ export function drawSavedLooks() {
   const r = createElement('div');
   const i = document.createElement('input');
   const s = createElement('button', 'Save outfit', () => {
+    if (Object.keys(session.selectedPet.tryingOn).length) {
+      return closetNote('Buy it or put it back first');
+    }
     if (!Object.keys(session.selectedPet.data.wear).length) {
       return closetNote('Put something on first');
     }
@@ -512,6 +517,7 @@ export function drawSavedLooks() {
         'look',
         JSON.stringify(l.w) === JSON.stringify(session.selectedPet.data.wear),
         () => {
+          putBack(session.selectedPet);
           session.selectedPet.data.wear = deepCopy(l.w);
           session.selectedPet.dress();
           session.selectedPet.hop(0.16);
@@ -537,7 +543,7 @@ export function drawSavedLooks() {
 }
 
 export function ownColors() {
-  const w = session.selectedPet.data.wear[closet.slot === 'gown' ? 'body' : closet.slot];
+  const w = session.selectedPet.outfit()[closet.slot === 'gown' ? 'body' : closet.slot];
   const it = w && ITEMS_BY_ID[w.id];
   if (!it) {
     return [];

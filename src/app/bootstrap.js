@@ -47,6 +47,7 @@ import { lookalike } from '../state/lookalike.js';
 import { session } from '../state/session.js';
 import { adoptPet, openAdopt, resetColorEditor, setKind, showBreed } from '../ui/adoption.js';
 import { drawCloset } from '../ui/closet.js';
+import { putBack } from '../ui/fitting-room.js';
 import { DOCK_BUTTONS, createElement } from '../ui/hud.js';
 import { ICONS, svgIcon } from '../ui/icons.js';
 import { callAll, openMap } from '../ui/map-screen.js';
@@ -357,6 +358,9 @@ export function setup() {
   });
   byId('clX').onclick = () => {
     const pet = session.selectedPet;
+    const hadTrials = Object.keys(pet.tryingOn).length > 0;
+    putBack(pet);
+    pet.dress();
     closeAll();
     showHome();
     pet.pos.set(...(pet.keep ? [pet.keep[0], 0, pet.keep[1]] : [1.2, 0, 0.6]));
@@ -365,9 +369,11 @@ export function setup() {
       t: 3,
       pose: 'sit',
     });
-    say(Object.keys(pet.data.wear).length ? pet.data.name + ' feels fabulous.' : 'Closet closed.');
+    if (hadTrials) say('What you did not buy is back on its hanger.');
+    else say(Object.keys(pet.data.wear).length ? pet.data.name + ' feels fabulous.' : 'Closet closed.');
   };
   byId('strip').onclick = () => {
+    putBack(session.selectedPet);
     session.selectedPet.data.wear = {};
     closet.draft = null;
     session.selectedPet.dress();
@@ -393,6 +399,7 @@ export function setup() {
         };
       }
     }
+    putBack(session.selectedPet);
     session.selectedPet.data.wear = w;
     session.selectedPet.dress();
     session.selectedPet.hop(0.2);
