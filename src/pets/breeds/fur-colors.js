@@ -17,6 +17,15 @@ export const FUR_COLORS = [
   '#efb3c0',
   '#8fb7e0',
   '#a9d3b0',
+  // out of the ordinary
+  '#ff9fd6',
+  '#c08cff',
+  '#6f86ff',
+  '#5fe0d0',
+  '#a6e85f',
+  '#ffdc4a',
+  '#ff8a5c',
+  '#e0436a',
 ];
 export const EYE_COLORS = [
   '#5b3217',
@@ -30,6 +39,11 @@ export const EYE_COLORS = [
   '#8e79cf',
   '#98a2ae',
   '#d9705a',
+  '#ff6fb5',
+  '#a05cff',
+  '#3fe0d0',
+  '#b6ff4a',
+  '#ffb300',
 ];
 export const petBodyKey = (pet) =>
   bodyCacheKey(pet.data.breed, pet.model.st) +

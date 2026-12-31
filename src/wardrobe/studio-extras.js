@@ -12,6 +12,10 @@ export function setup() {
     ['camo', 'Camo'],
     ['ombre', 'Fade'],
     ['rainbow', 'Rainbow'],
+    ['leather', 'Leather'],
+    ['galaxy', 'Galaxy'],
+    ['glitter', 'Glitter'],
+    ['fleece', 'Fluffy'],
   );
   GARMENT_EXTRAS.shift();
   GARMENT_EXTRAS.push(

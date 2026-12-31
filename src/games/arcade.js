@@ -71,7 +71,11 @@ export const gamesToday = () => {
   return savedGame.gd;
 };
 
-export const gamePay = (k) => basePay(k) * (gamesToday().n.includes(k) ? 1 : 2);
+const BONUS_EVERY = 5;
+/** Every fifth level pays double. */
+export const isBonusLevel = (k) => (gameLevel(k) + 1) % BONUS_EVERY === 0;
+
+export const gamePay = (k) => basePay(k) * (gamesToday().n.includes(k) ? 1 : 2) * (isBonusLevel(k) ? 2 : 1);
 export const setGameBody = (...a) => byId('gmB').replaceChildren(...a);
 
 export const setGameMessage = (t) => {
@@ -94,7 +98,8 @@ export const gameListRow = (k, n, d, go) => {
         ' · ' +
         gamePay(k) +
         ' coins' +
-        (D.n.includes(k) ? '' : ' (double today)'),
+        (D.n.includes(k) ? '' : ' (double today)') +
+        (isBonusLevel(k) ? ' · bonus level!' : ''),
     ),
   );
   b.setAttribute('aria-label', 'Play ' + n);
@@ -267,8 +272,9 @@ export function startGame(k) {
     puzzle.state.end();
   }
   puzzle.state = null;
-  byId('gm').classList.toggle('slim', ['catch', 'seek', 'herd', 'stones', 'path'].includes(k));
-  byId('gmT').textContent = gameName(k) + ' · level ' + (gameLevel(k) + 1);
+  byId('gm').classList.toggle('slim', ['catch', 'seek', 'herd', 'stones', 'path', 'hurdles'].includes(k));
+  byId('gmT').textContent =
+    gameName(k) + ' · level ' + (gameLevel(k) + 1) + (isBonusLevel(k) ? ' · bonus!' : '');
   byId('gm').classList.toggle('tall', isBrainTeaser(k) || k === 'mystery');
   puzzle.hintsUsed = 0;
   showGamePet();
@@ -302,7 +308,9 @@ export function winGame(k, txt, ex = 0) {
   byId('gm').classList.remove('slim', 'tall');
   showGamePet();
   setGameMessage((txt || 'Solved!') + ' +' + n + ' coins.' + bonus);
-  const a = createElement('button', 'Next level', () => startGame(k));
+  const a = createElement('button', isBonusLevel(k) ? 'Bonus level: double coins' : 'Next level', () =>
+    startGame(k),
+  );
   const b = createElement('button', 'All games', () => openGames());
   a.className = 'wideB';
   b.className = 'wideB alt';

@@ -10,6 +10,8 @@ import { WARDROBE_SLOTS, bowModel, flowerModel } from './base-items.js';
 import { coneModel, flatRing } from './hats.js';
 import { addItem, glossy } from './party-items.js';
 
+const shoeSize = (M) => ((M.pw || 0.064) / 0.064) * 1.15 + M.fl * 4.2;
+
 export const addShoes = (id, n, p, cols, f, o = {}) =>
   addItem(id, 'feet', n, p, cols, (M, c) => [
     ...(o.bare
@@ -19,6 +21,7 @@ export const addShoes = (id, n, p, cols, f, o = {}) =>
             'cloth',
             {
               kind: 'socks',
+              inShoe: shoeSize(M),
               pat: o.pat || 'plain',
               c: o.sock ? o.sock(c) : [c[0], c[0], c[0]],
             },
@@ -26,7 +29,7 @@ export const addShoes = (id, n, p, cols, f, o = {}) =>
         ]),
     ...['fLp', 'fRp', 'rLt', 'rRt'].map((q, i) => {
       const b = M.B[q];
-      const k = ((M.pw || 0.064) / 0.064) * 1.15 + M.fl * 4.2;
+      const k = shoeSize(M);
       const g = new THREE.Group();
       f(g, c, i % 2 ? -1 : 1, i < 2);
       g.scale.setScalar(k);

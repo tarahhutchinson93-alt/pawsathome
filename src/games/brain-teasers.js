@@ -742,8 +742,8 @@ function moveOthersAside(p) {
 }
 /* the signpost that marks a challenge in every outdoor place */
 
-export /* the signpost that marks a challenge in every outdoor place */
-const CHALLENGE_SIGN_SPOTS = {
+/** Where the signpost of each challenge stands. */
+export const CHALLENGE_SIGN_SPOTS = {
   yard: [1.6, -2.95],
   park: [-0.75, -3.05],
   beach: [-1.9, -2.4],

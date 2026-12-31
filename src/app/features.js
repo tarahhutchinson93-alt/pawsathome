@@ -28,6 +28,7 @@ import { setup as setupSeasonActivities } from '../activities/yard/season-activi
 import { setup as setupPersonaHabits } from '../pets/personality/persona-habits.js';
 import { setup as setupPotty } from '../pets/care/potty.js';
 import { setup as setupObjectActions } from '../house/object-actions.js';
+import { setup as setupMoreGames } from '../games/more-games.js';
 import { setup as setupBrainTeasers } from '../games/brain-teasers.js';
 import { setup as setupQuirks } from '../pets/personality/quirks.js';
 import { setup as setupResting } from '../pets/behavior/resting.js';
@@ -66,6 +67,9 @@ import { setup as setupRealLifePups } from '../pets/breeds/real-life-pups.js';
 import { setup as setupHowlsAndWindowWeather } from '../audio/howls-and-window-weather.js';
 import { setup as setupTrailNature } from '../outings/trail-nature.js';
 import { setup as setupTrailTrek } from '../activities/hike/trail-trek.js';
+import { setup as setupJackets } from '../wardrobe/jackets.js';
+import { setup as setupMoreShoes } from '../wardrobe/more-shoes.js';
+import { setup as setupWildColors } from '../wardrobe/wild-colors.js';
 import { setup as setupSnailCostume } from '../wardrobe/snail-costume.js';
 import { setup as setupPark } from '../outings/park.js';
 import { setup as setupParkRegulars } from '../pets/social/park-regulars.js';
@@ -120,6 +124,7 @@ export const FEATURES = [
   setupPotty,
   setupObjectActions,
   setupBrainTeasers,
+  setupMoreGames,
   setupQuirks,
   setupResting,
   setupChemistry,
@@ -128,6 +133,8 @@ export const FEATURES = [
   setupCues,
   setupHats,
   setupShoes,
+  setupJackets,
+  setupMoreShoes,
   setupBandanas,
   setupSmartFurniture,
   setupFurniturePhysics,
@@ -153,6 +160,7 @@ export const FEATURES = [
   setupTrailNature,
   setupTrailTrek,
   setupSnailCostume,
+  setupWildColors,
   setupPark,
   setupParkRegulars,
   setupParkActivities,
