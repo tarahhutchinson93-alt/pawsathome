@@ -245,6 +245,7 @@ export const REWARDS = {
   cafeFriend: { coins: 2, cooldownSeconds: 20 },
   makeCraft: { coins: 3, cooldownSeconds: 30 },
   playDate: { coins: 6, cooldownSeconds: 60 },
+  practiceTogether: { coins: 2, cooldownSeconds: 30 },
   cafeStory: { coins: 3, cooldownSeconds: 30 },
   toastBiscuits: { coins: 1, cooldownSeconds: 10 },
   decoratePupcake: { coins: 2, cooldownSeconds: 30 },

@@ -38,6 +38,7 @@ import { updateAging } from '../pets/growth/aging.js';
 import { updateDueBirthdays } from '../pets/growth/birthdays.js';
 import { paintPet } from '../pets/lookalike/paintbrush.js';
 import { updateBall } from '../pets/movement/ball-play.js';
+import { liveWithIt } from '../pets/care/living-with-it.js';
 import { isSqueezing, keepDistance } from '../pets/movement/personal-space.js';
 import { needDrain, updateMoods } from '../pets/personality/personas.js';
 import { saveGame, savedGame } from '../save/game-save.js';
@@ -242,6 +243,7 @@ export function updatePets(dt) {
         pet.forcedSpeed = 0;
       }
       updateBasicNeeds(pet);
+      liveWithIt(pet, dt);
     }
     const ox0 = pet.pos.x;
     const oz0 = pet.pos.z;

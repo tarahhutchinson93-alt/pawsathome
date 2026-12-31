@@ -11,6 +11,7 @@ import { changeNeed, say } from '../../game/session.js';
 import { freeCell, walkableBounds } from '../../house/pathfinding.js';
 import { currentPlaceKey, petsHere } from '../../house/travel.js';
 import { SOLO_HABITS, angleTo, playSolo, setStatus } from '../behavior/furniture-use.js';
+import { hasGear } from './care-gear.js';
 import { feelitAlone } from './feelit-alone.js';
 import { mappingAlone } from './mapping-alone.js';
 import { tricksFor } from './petting.js';
@@ -60,6 +61,10 @@ export const getAttention = (p) => p.eyeT > clock.now || (p.petted > clock.now -
 export function canUseCues(pet, k) {
   const c = careOf(pet.data);
   if (!c.deaf) {
+    return true;
+  }
+  if (hasGear(pet.data, 'collar')) {
+    pet.eyeT = clock.now + 25;
     return true;
   }
   if (c.blind) {
@@ -116,6 +121,7 @@ export const cueTray = extensible(function (p) {
     b.className = 'chal';
     A.push(b);
   };
+  if (c.deaf && hasGear(p.data, 'collar')) B('Buzz the collar', 'buzz');
   if (c.deaf) {
     B(c.blind ? 'Tap the floor' : 'Stomp softly', 'stomp');
     if (!c.blind) {
@@ -158,7 +164,11 @@ export function giveCue(k) {
       emitParticles('q', pet.headPos(), 1);
       say(t);
     }, d);
-  if (k === 'stomp') {
+  if (k === 'buzz') {
+    sound.tone(140, 140, 0.22, 'square', 0.03);
+    pet.wiggleTimer = 0.2;
+    look(300, n + ' felt the buzz. That means: look at me!');
+  } else if (k === 'stomp') {
     sound.tone(70, 44, 0.16, 'sine', 0.4);
     emitParticles('star', vec3(pet.pos.x + 0.35, 0.05, pet.pos.z + 0.45), 2, {
       z: 0.08,
@@ -224,7 +234,9 @@ function touchCue(pet) {
   }
   const fresh = !(pet.petted > clock.now);
   if (fresh && (c.deaf || c.blind) && !(pet.tchT > clock.now)) {
-    if (pet.isDozing) {
+    if (pet.isDozing && hasGear(pet.data, 'collar')) {
+      say(pet.data.name + ' felt a soft buzz first, and wakes up slowly.');
+    } else if (pet.isDozing) {
       pet.fear = Math.max(pet.fear || 0, hasPersonality(pet, 'fearful') ? 0.8 : 0.35);
       pet.shake2 = 0.3;
       say(pet.data.name + ' wakes with a start, sniffs your hand, and it’s you.');

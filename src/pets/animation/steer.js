@@ -89,6 +89,7 @@ export function steer(pet, frame, dt, time) {
     lerp(1, frame.scale, 0.5) *
     (pet.fast ? 1 : frame.style.sp) *
     frame.specialNeeds.sp *
+    (pet.carePace ?? 1) *
     driveOf(pet.data).sp *
     (pet.fast ? 1 + 0.16 * drive(pet.data).run - 0.1 * drive(pet.data).lap : 1);
   if (frame.seniority) {

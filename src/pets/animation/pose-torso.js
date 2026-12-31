@@ -1,6 +1,9 @@
 import { clamp, ease, lerp } from '../../core/helpers.js';
 import { PI, TAU, chance } from '../../core/units.js';
 
+/** A pet on three legs leans over the ones it has, and bobs along. */
+const TRIPOD = { lean: 0.045, stepLean: 0.035, dip: 0.11 };
+
 /** Hips, spine and chest: breathing, bobbing, leaning and wagging. */
 export function poseTorso(pet, frame, dt, time) {
   // torso
@@ -36,6 +39,8 @@ export function poseTorso(pet, frame, dt, time) {
       clamp(((frame.pose.sh - frame.pose.hh - frame.fearAmount * 0.04) * frame.model.H) / Lb, -0.6, 0.96),
     ) +
     Math.sin(pet.ph) * 0.13 * frame.runAmount +
+    // with one front leg, the whole front end dips on every step
+    (frame.specialNeeds.gone === 'fR' ? Math.max(0, Math.sin(pet.ph)) * TRIPOD.dip * frame.moveAmount : 0) +
     frame.settleAmount * (1 - frame.onSideAmount) * 0.2 -
     (pet.accelerationLean = lerp(
       pet.accelerationLean || 0,
@@ -67,7 +72,8 @@ export function poseTorso(pet, frame, dt, time) {
       ((frame.model.cat ? 0.045 : 0.028) + frame.babyness * 0.06 + frame.seniority * 0.03) *
       frame.moveAmount *
       (1 - frame.runAmount) +
-      (pet.sway || 0) -
+      (pet.sway || 0) +
+      (pet.slipSway || 0) -
       clamp(pet.turnSpeed * pet.v, -2.4, 2.4) * 0.035 +
       wsh * 0.016 * rest +
       frame.restingHip * frame.pose.hr * 0.24 * (1 - frame.onSideAmount) +
@@ -77,7 +83,9 @@ export function poseTorso(pet, frame, dt, time) {
           (0.35 + frame.moveAmount)
         : 0) +
       (frame.specialNeeds.gone
-        ? (frame.specialNeeds.gone[1] === 'R' ? -1 : 1) * 0.03 * (1 - frame.onSideAmount)
+        ? (frame.specialNeeds.gone[1] === 'R' ? -1 : 1) *
+          (TRIPOD.lean + TRIPOD.stepLean * frame.moveAmount * Math.sin(pet.ph)) *
+          (1 - frame.onSideAmount)
         : 0),
   );
   pet.wiggleTimer = (pet.wiggleTimer || 0) - dt;

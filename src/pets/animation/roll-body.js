@@ -5,6 +5,8 @@ import { springDamp } from '../pet.js';
 /** Tips the whole body over for lying on a side, rolling over and wriggling. */
 export function rollBody(pet, frame, dt, time) {
   pet.root.position.copy(pet.pos);
+  pet.root.rotation.order = 'YXZ';
+  pet.root.rotation.x = pet.slope || 0; // walking up a ramp
   pet.root.rotation.y = pet.yaw + pet.spin; // whole-body roll
   /* tip over slowly, drop onto the side, then rock up onto the back; a full roll carries on over */
   if (pet.rolling) {

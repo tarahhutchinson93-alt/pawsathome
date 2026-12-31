@@ -3,11 +3,14 @@
  */
 import * as THREE from 'three';
 import { clamp, smoothstep, vec3 } from '../../core/helpers.js';
-import { HALF_PI } from '../../core/units.js';
+import { HALF_PI, TAU } from '../../core/units.js';
 import { matte } from '../../engine/materials.js';
-import { cylinder, torus } from '../../engine/shapes.js';
+import { cylinder, roundedBox, torus } from '../../engine/shapes.js';
+import { hasGear, wearCareGear } from './care-gear.js';
 import { LOW_POSES, POSES } from '../pet.js';
 import { glossy } from '../../wardrobe/party-items.js';
+
+const TREADS = 14;
 
 export const SPECIAL_NEEDS = {
   deaf: {
@@ -102,7 +105,7 @@ export const cloudMaterial = new THREE.MeshStandardMaterial({
 });
 
 export /* the cart, and a leg that isn't there */
-function createWheelCart(M, c = '#4a9fd0') {
+function createWheelCart(M, isChunky, c = '#4a9fd0') {
   const g = new THREE.Group();
   const m = glossy('#d5dbe2', 0.3);
   const k = matte(c);
@@ -113,7 +116,14 @@ function createWheelCart(M, c = '#4a9fd0') {
   g.userData.w = [];
   for (const s of [-1, 1]) {
     const h = new THREE.Group();
-    const t = torus(r, r * 0.13, matte('#33303a'));
+    const t = torus(r, r * (isChunky ? 0.24 : 0.13), matte('#33303a'));
+    for (let i = 0; isChunky && i < TREADS; i++) {
+      const turn = (i / TREADS) * TAU;
+      const knob = roundedBox(r * 0.2, r * 0.2, r * 0.5, 0.008, matte('#4a4652'));
+      knob.position.set(Math.cos(turn) * r * 1.16, Math.sin(turn) * r * 1.16, 0);
+      knob.rotation.z = turn;
+      t.add(knob);
+    }
     t.rotation.y = HALF_PI;
     h.add(t);
     const hub = cylinder(r * 0.22, r * 0.22, 0.03, k, 0, 0, 0, 18);
@@ -149,6 +159,7 @@ function createWheelCart(M, c = '#4a9fd0') {
 }
 
 export function fitCareGear(pet) {
+  wearCareGear(pet);
   const c = careOf(pet.data);
   for (const q of ['fL', 'fR', 'rL', 'rR']) {
     for (const [s, k] of [['u', 0.42], ['l', 0.02], ['p', 0.02], ...(q[0] === 'r' ? [['t', 0.02]] : [])]) {
@@ -164,7 +175,7 @@ export function fitCareGear(pet) {
     pet.cart = null;
   }
   if (c.wheels) {
-    pet.cart = createWheelCart(pet.model);
+    pet.cart = createWheelCart(pet.model, hasGear(pet.data, 'tires'));
     pet.cartAmount = 1;
     pet.cartP = null;
     pet.root.add(pet.cart);
@@ -182,7 +193,7 @@ function updateCare(pet, c, pz, dt) {
   const on =
     !LOW_POSES.includes(pz) &&
     !pet.leapArc &&
-    !pet.free &&
+    (!pet.free || pet.isOnRamp) &&
     Math.abs(pet.rollAngle) < 0.02 &&
     pet.activity !== 'bath' &&
     pet.cur.hh > 0.5;
@@ -202,6 +213,7 @@ function updateCare(pet, c, pz, dt) {
     pet.cartL = [pet.pos.x, pet.pos.z, pet.yaw];
   }
   pet.cartAmount = clamp((pet.cartAmount ?? 1) + (on ? dt * 2.6 : -dt * 2), 0, 1);
+  for (const part of pet.careGear) if (part.userData.onlyWithoutCart) part.visible = pet.cartAmount < 0.5;
   const k = smoothstep(0, 1, pet.cartAmount);
   const g = pet.cart;
   pet.root.updateWorldMatrix(true, false);

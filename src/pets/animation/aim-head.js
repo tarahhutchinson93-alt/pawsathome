@@ -1,7 +1,10 @@
 import { clamp, ease, lerp, smoothstep } from '../../core/helpers.js';
 import { PI } from '../../core/units.js';
 import { drive, driveOf } from '../personality/breed-drives.js';
+import { GOOD_EYE_TURN } from '../care/living-with-it.js';
 import { springDamp } from '../pet.js';
+
+const BUMPED_NOSE_LIFT = 0.5;
 
 /** Looks at whatever is interesting, opens the mouth, and keeps the head level. */
 export function aimHead(pet, frame, dt, time) {
@@ -118,11 +121,14 @@ export function aimHead(pet, frame, dt, time) {
     pet.lookPitch +
     pet.tuck * 0.12 +
     eatB -
-    frame.yawnAmount * 0.4 +
+    frame.yawnAmount * 0.4 -
+    // a bumped nose pulls back
+    (pet.bumpTime > 0 ? BUMPED_NOSE_LIFT * Math.min(1, pet.bumpTime * 2) : 0) +
     Math.sin(pet.ph * 2) * (frame.model.cat ? 0.008 : 0.035) * frame.moveAmount;
   const rx = frame.bones.body.rotation.x + frame.bones.chest.rotation.x;
   const hy1 =
     pet.lookYaw +
+    (frame.specialNeeds.one ? GOOD_EYE_TURN * (1 - frame.onSideAmount) : 0) +
     (pet.neckGroundYaw || 0) +
     frame.wriggle * 0.75 -
     frame.settleAmount * (1 - frame.onSideAmount) * 0.5;

@@ -23,6 +23,7 @@ import { rollBody } from './animation/roll-body.js';
 import { settleIntoPose } from './animation/settle-into-pose.js';
 import { steer } from './animation/steer.js';
 import { BONE_NAMES, BONE_PARENTS, bodyFor, isHexColor } from './body/body-builder.js';
+import { hasGear } from './care/care-gear.js';
 import { careOf, cloudMaterial, fitCareGear } from './care/special-needs.js';
 import { petScale, seniorAmount } from './growth/life-stages.js';
 import { ITEMS_BY_ID, WARDROBE_SLOTS } from '../wardrobe/base-items.js';
@@ -714,6 +715,7 @@ export class Pet {
     this.kinds = [];
     this.neckwearPieces = [];
     const outfit = this.outfit();
+    if (hasGear(this.data, 'socks')) outfit.feet ??= { id: 'socks', c: 2 };
     for (const [slot] of WARDROBE_SLOTS) {
       const w = outfit[slot];
       if (!w || !ITEMS_BY_ID[w.id]) {

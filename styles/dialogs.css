@@ -399,3 +399,53 @@ body.wide #needs,
   margin: 6px auto;
   border-radius: 20px;
 }
+#cGear {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+#cGear h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+#cGear ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#cGear li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#cGear li div {
+  flex: 1;
+  min-width: 0;
+}
+#cGear strong,
+#cGear span,
+#cGear small {
+  display: block;
+}
+#cGear button {
+  flex: none;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--go2);
+  color: #fff;
+  font-weight: 700;
+}
+#cGear button:disabled {
+  opacity: 0.45;
+}
+#cGear p {
+  margin: 10px 0 0;
+}

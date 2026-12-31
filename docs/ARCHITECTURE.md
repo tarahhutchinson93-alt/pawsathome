@@ -79,6 +79,11 @@ Add an entry to the file for its room in `src/house/furniture/`. One entry holds
 
 A patio is a floor plus pieces of furniture: add an entry to `PATIOS` in `src/house/garden-patio.js`. A picture made from paw or nose prints is an entry in `DESIGNS` in `src/crafts/designs.js`, and what it goes on is in `craft-models.js` and `src/config/crafts.js`. How often friends knock, how long they stay and who lives nearby is in `src/config/play-dates.js`.
 
+### Something that helps a pet with special needs
+
+Add an entry to `CARE_GEAR` in `src/config/care-gear.js` and say which needs it is for. How it looks goes in
+`src/pets/care/care-gear.js`, what it changes in `src/pets/care/living-with-it.js`.
+
 ### A treat
 
 Add a line to `src/config/treats.js`.

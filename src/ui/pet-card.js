@@ -22,6 +22,7 @@ import { bondLevel } from '../pets/social/together.js';
 import { saveGame, savedGame } from '../save/game-save.js';
 import { session } from '../state/session.js';
 import { drawCareOptions } from './adoption-special-care.js';
+import { drawCareGear } from './care-gear-list.js';
 import { createElement } from './hud.js';
 
 export function tabState() {
@@ -179,6 +180,7 @@ export function openCard(p = session.selectedPet) {
     }[savedGame.grow || 'normal'] +
     (savedGame.grow === 'off' ? '' : ' Pets only grow while you play, never while you are away.');
   drawCareOptions(p);
+  drawCareGear(p);
   byId('cD').replaceChildren(
     ...(savedGame.log.length
       ? savedGame.log.slice(0, 14).map(([t, x]) =>

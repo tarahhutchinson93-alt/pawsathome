@@ -234,6 +234,26 @@ try {
   assert.deepEqual(made, { crafts: 1, hadGuest: true, guestWentHome: true, friends: 1 });
   console.log('crafts and play dates: fine');
 
+  const gear = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [{ openCard }, { savedGame }, { session }, { canSlip }] = await Promise.all(
+      ['ui/pet-card', 'save/game-save', 'state/session', 'pets/care/living-with-it'].map(load),
+    );
+    const pet = session.selectedPet;
+    pet.data.cr = 'wobbly';
+    savedGame.coins = 100;
+    const slippedBefore = canSlip(pet);
+    openCard(pet);
+    document.querySelector('#gear-socks').click();
+    const result = [savedGame.coins, pet.data.gear.socks, slippedBefore, canSlip(pet)];
+    delete pet.data.cr;
+    openCard(pet);
+    document.querySelector('#cX').click();
+    return result;
+  });
+  assert.deepEqual(gear, [100 - 20, 1, true, false]);
+  console.log('helpful things for special needs: fine');
+
   await page.evaluate(async () => {
     const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);
     savedGame.coins = 1234;
