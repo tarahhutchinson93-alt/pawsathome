@@ -112,6 +112,18 @@ Put everything that never moves in one group and pass it to `mergeScenery` (`src
 
 Create a file in `src/outings/zoo/exhibits/` with where it stands, `build` for how it looks and `update` for how it moves, and list it in `ZOO_EXHIBITS` in `src/outings/zoo/index.js`. The line the train follows is in `railway.js`: add a bend or a hump to `BENDS`. Its animal goes in `src/creatures/zoo/`, its activity in `src/activities/zoo/`, and its passport stamp in `src/config/zoo.js`.
 
+### A stop at the end of an outing
+
+Add an entry to `STOPS` in `src/outings/stops/index.js`: where it stands, what is solid, what to tap. The place grows to
+fit. How it looks goes in `stop-models.js`, what a pet does there in `src/activities/stops/`, its timing in
+`src/config/outing-stops.js`, and its button in `src/activities/menus.js`. The key is the same everywhere.
+
+### A game
+
+Write a function that starts a level, in `src/games/`. `game-canvas.js` has the canvas, the frame loop and little
+pictures. Difficulty per level goes in `src/config/game-levels.js`. List it in `src/games/more-games.js`, and give it a
+place there if it is a challenge on a trip. Every fifth level pays double by itself.
+
 ### A place
 
 Add an entry to `OUTINGS` (see `src/outings/cafe/index.js` for one that is easy to follow), then its menu in `src/activities/menus.js` and its tappable things in `SPOTS_BY_PLACE`.

@@ -254,6 +254,26 @@ try {
   assert.deepEqual(gear, [100 - 20, 1, true, false]);
   console.log('helpful things for special needs: fine');
 
+  const games = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [
+      { ARCADE_GAMES, GAMES, closeGame, openGames, startGame },
+      { BRAIN_TEASERS, TRIP_CHALLENGES },
+      { session },
+    ] = await Promise.all(['games/arcade', 'games/brain-teasers', 'state/session'].map(load));
+    const keys = [...ARCADE_GAMES, ...BRAIN_TEASERS, ...TRIP_CHALLENGES].map(([key]) => key);
+    const broken = keys.filter((key) => {
+      if (!GAMES[key]) return true;
+      openGames();
+      startGame(key);
+      return session.openGame !== key;
+    });
+    closeGame();
+    return { count: keys.length, broken };
+  });
+  assert.deepEqual(games.broken, []);
+  console.log(`games: ${games.count}`);
+
   await page.evaluate(async () => {
     const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);
     savedGame.coins = 1234;

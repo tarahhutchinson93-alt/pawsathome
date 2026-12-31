@@ -58,6 +58,9 @@ export function finishScript(s) {
       pet.sideRollAngle = 0;
     }
     pet.hid = false;
+    // no longer swimming, surfing or running on the spot
+    pet.mill = 0;
+    pet.slope = 0;
     pet.nudgeTime = 0;
     pet.lab = '';
     // up on something or down in the water: hop back to where they can stand
