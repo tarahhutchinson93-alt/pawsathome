@@ -436,6 +436,7 @@ export function setup() {
         ['#d9534f', '#fff'],
         ['#3f8fa8', '#fff'],
         ['#f2b134', '#8a4b20'],
+        ['#27407a', '#d8493f'],
       ],
       (M, c) =>
         neckwear(M, (g, r) => {

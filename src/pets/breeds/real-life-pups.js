@@ -1,5 +1,5 @@
 /**
- * Three real pups, made from their photos
+ * Real pups, made from their photos
  */
 import * as THREE from 'three';
 import { BREED_RECORDINGS } from '../../audio/recorded-voices.js';
@@ -13,7 +13,7 @@ import { roomTextures } from '../../house/room-styles.js';
 import { BREEDS, mixColor } from './base-breeds.js';
 import { hairGrain, paintFreckles, withFriendlyLook } from './designer-breeds.js';
 import { BASE_BREEDS } from './mixed-breeds.js';
-import { BREED_GROUPS, browDots } from './more-breeds.js';
+import { BREED_GROUPS, blazeAmount, browDots } from './more-breeds.js';
 import { BREED_WEIGHT_KG } from '../growth/life-stages.js';
 import { BREED_DRIVES } from '../personality/breed-drives.js';
 import { Pet } from '../pet.js';
@@ -259,6 +259,67 @@ export function setup() {
         mixColor(c, '#f3dcd8', w.paw * 0.35 + w.body * smoothstep(-0.4, -0.9, n.y) * 0.5);
       },
     }),
+    redtri: withFriendlyLook({
+      ...BREEDS.aussie,
+      n: 'Red Tri Aussie',
+      d: 'Copper eyebrows, one white leg, always carrying a toy',
+      names: ['Maple', 'Copper', 'Rusty'],
+      ear: 'half',
+      fold: 1,
+      earL: 1.05,
+      eyeB: 0.96,
+      noseK: 1.2,
+      sn: 1.02,
+      wave: 0.22,
+      fur: 1.25,
+      ft: {
+        chest: 1.9,
+        belly: 1.4,
+        leg: 1.3,
+        ear: 1.9,
+        cheek: 1.15,
+        tail: 1.3,
+      },
+      c: '#7d4c31',
+      eye: '#a2602b',
+      nose: '#80504c',
+      paint(c, p, n, q, w) {
+        const W = '#fffaf2';
+        const COPPER = '#b8733a';
+        const DARK = '#5c3422';
+        const grain = smoothstep(-0.2, 0.5, hairGrain(p, 26));
+        const isWhiteLeg = smoothstep(0.02, -0.02, p.x) * smoothstep(-0.02, 0.05, p.z);
+        // a darker saddle, with sun-bleached tips on the ears
+        mixColor(c, DARK, (w.body + w.neck) * smoothstep(0, 0.8, n.y) * 0.45 * grain + w.tail * 0.3);
+        mixColor(c, DARK, w.ear * smoothstep(0.4, 0.8, q.y) * 0.4);
+        mixColor(c, '#a87a52', w.ear * smoothstep(0.55, 0.1, q.y) * 0.75 * grain);
+        // copper: cheeks, eyebrows, ruff and legs
+        mixColor(c, COPPER, w.cheek * smoothstep(0.2, -0.15, q.y) * 0.95);
+        mixColor(c, COPPER, w.head * smoothstep(0.12, -0.15, q.y) * smoothstep(-0.1, 0.35, q.z) * 0.8);
+        mixColor(c, COPPER, w.head * browDots(q) * 0.95);
+        mixColor(
+          c,
+          COPPER,
+          w.neck * smoothstep(-0.1, 0.5, n.z) * smoothstep(0.02, 0.09, Math.abs(p.x)) * 0.7,
+        );
+        mixColor(c, COPPER, (w.leg * smoothstep(0.34, 0.22, p.y) + w.paw) * 0.95);
+        // white: muzzle, a thin blaze, the big bib, one whole front leg, and toes everywhere
+        mixColor(c, COPPER, w.muz * 0.85);
+        mixColor(c, W, w.muz * smoothstep(0.4, 0.26, Math.abs(q.x) + Math.max(0, q.y + 0.1) * 0.5));
+        mixColor(c, W, w.head * blazeAmount(q, 0.085));
+        mixColor(
+          c,
+          W,
+          (w.neck + w.body) *
+            smoothstep(0.15, 0.6, n.z) *
+            smoothstep(0.16, 0.09, Math.abs(p.x)) *
+            smoothstep(0, 0.12, p.z),
+        );
+        mixColor(c, W, w.body * smoothstep(-0.45, -0.85, n.y) * 0.85);
+        mixColor(c, W, (w.leg * smoothstep(0.32, 0.25, p.y) + w.paw) * isWhiteLeg);
+        mixColor(c, W, w.paw * smoothstep(0.075, 0.05, p.y) + w.leg * smoothstep(0.05, 0.03, p.y));
+      },
+    }),
     blackpeke: withFriendlyLook({
       n: 'Black Pekingese Mix',
       d: 'Wild hair, wise eyes, a few proud little teeth',
@@ -339,17 +400,20 @@ export function setup() {
   Object.assign(BREED_WEIGHT_KG, {
     bluechi: 3.4,
     whitepit: 27,
+    redtri: 25,
     blackpeke: 5.6,
   });
   Object.assign(BREED_RECORDINGS, {
     bluechi: ['chi', 0.9],
     whitepit: ['bull', 0.98],
+    redtri: ['herd', 0.96],
     blackpeke: ['pug', 1.08],
   });
-  BREED_GROUPS.unshift(['Real-life pups', ['bluechi', 'whitepit', 'blackpeke']]);
+  BREED_GROUPS.unshift(['Real-life pups', ['redtri', 'bluechi', 'whitepit', 'blackpeke']]);
   Object.assign(BREED_DRIVES, {
     bluechi: BREED_DRIVES.chi,
     whitepit: BREED_DRIVES.pitbull,
+    redtri: BREED_DRIVES.aussie,
     blackpeke: BREED_DRIVES.shih,
   });
   /* the little row of teeth that won't stay in */

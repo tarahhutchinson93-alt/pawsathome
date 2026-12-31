@@ -25,6 +25,7 @@ export const SHOULDER_HEIGHT_CM = {
   sharpei: 49,
   collie: 52,
   aussie: 54,
+  redtri: 54,
   springer: 50,
   wspringer: 47,
   ecocker: 40,

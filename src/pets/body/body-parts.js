@@ -133,6 +133,17 @@ export function addHead(body) {
   }
 }
 
+/** Ears that fold over and hang, in head sizes. */
+const FOLDED_EAR = {
+  root: 0.24,
+  fold: 0.175,
+  tip: 0.2,
+  foldY: 0.8,
+  hang: 0.72,
+  flatness: 1.95,
+  facing: [0.96, 0.28, 0],
+};
+
 export function addEars(body) {
   body.earLength = body.shape.earL || 1;
   for (const [s, bn] of [
@@ -236,6 +247,27 @@ export function addEars(body) {
         body.headSize * 0.19,
         body.headSize * 0.09,
         [[0, 0, 1], 1.5],
+      );
+    } else if (body.shape.ear === 'half' && body.shape.fold) {
+      // lifts away from the head, then folds and hangs down the side
+      const tipY = FOLDED_EAR.foldY - FOLDED_EAR.hang * body.earLength;
+      body.addCone(
+        bn,
+        'ear',
+        body.headPoint(s * 0.6, 0.56, -0.08),
+        body.headPoint(s * 0.98, 0.84, -0.06),
+        body.headSize * FOLDED_EAR.root,
+        body.headSize * FOLDED_EAR.fold,
+        [[0, 0, 1], FOLDED_EAR.flatness],
+      );
+      body.addCone(
+        bn,
+        'ear',
+        body.headPoint(s * 1, 0.8, -0.04),
+        body.headPoint(s * 1.2, tipY, 0.08),
+        body.headSize * FOLDED_EAR.fold,
+        body.headSize * FOLDED_EAR.tip,
+        [FOLDED_EAR.facing, FOLDED_EAR.flatness],
       );
     } else if (body.shape.ear === 'half') {
       body.addCone(
