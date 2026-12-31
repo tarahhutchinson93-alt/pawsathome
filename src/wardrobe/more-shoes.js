@@ -20,7 +20,7 @@ import { addShoes, shoeLaces, shoeSole, shoeUpper } from './shoes.js';
 
 const SILVER = '#d5dae2';
 
-const smile = (g, dark, z = 0.1) => {
+export const smile = (g, dark, z = 0.1) => {
   for (const x of [-0.028, 0.028]) g.add(sphere(0.0095, matte(dark), x, 0.062, z - 0.012, 1, 1, 1, 8));
   const mouth = torus(0.013, 0.0032, matte(dark), 0, 0.052, z, Math.PI);
   mouth.rotation.set(-0.5, 0, Math.PI);
@@ -28,7 +28,7 @@ const smile = (g, dark, z = 0.1) => {
 };
 
 /** A shaft around the ankle, for boots. */
-const bootShaft = (material, height = 0.07, radius = 0.066) => {
+export const bootShaft = (material, height = 0.07, radius = 0.066) => {
   const shaft = cylinder(radius * 1.04, radius, height, material, 0, 0.06 + height / 2, -0.026, 26);
   shaft.material.side = 2;
   return shaft;
@@ -64,7 +64,7 @@ export function setup() {
     },
   );
   addShoes(
-    'wellies',
+    'shinyboots',
     'Shiny rain boots',
     30,
     [

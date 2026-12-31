@@ -68,6 +68,7 @@ import { setup as setupHowlsAndWindowWeather } from '../audio/howls-and-window-w
 import { setup as setupTrailNature } from '../outings/trail-nature.js';
 import { setup as setupTrailTrek } from '../activities/hike/trail-trek.js';
 import { setup as setupJackets } from '../wardrobe/jackets.js';
+import { setup as setupPrettyThings } from '../wardrobe/pretty-things.js';
 import { setup as setupMoreShoes } from '../wardrobe/more-shoes.js';
 import { setup as setupWildColors } from '../wardrobe/wild-colors.js';
 import { setup as setupSnailCostume } from '../wardrobe/snail-costume.js';
@@ -137,6 +138,7 @@ export const FEATURES = [
   setupShoes,
   setupJackets,
   setupMoreShoes,
+  setupPrettyThings,
   setupBandanas,
   setupSmartFurniture,
   setupFurniturePhysics,

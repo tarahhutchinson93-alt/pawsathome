@@ -274,6 +274,19 @@ try {
   assert.deepEqual(games.broken, []);
   console.log(`games: ${games.count}`);
 
+  const wardrobe = await page.evaluate(async () => {
+    const load = (path) => import(new URL(`src/${path}.js`, location.href).href);
+    const [{ WARDROBE_ITEMS }, { session }] = await Promise.all(
+      ['wardrobe/base-items', 'state/session'].map(load),
+    );
+    const ids = WARDROBE_ITEMS.map((item) => item.id);
+    for (const item of WARDROBE_ITEMS)
+      item.make(session.selectedPet.model, item.cols.at(-1), { id: item.id });
+    return { count: ids.length, repeated: ids.filter((id, i) => ids.indexOf(id) !== i) };
+  });
+  assert.deepEqual(wardrobe.repeated, [], 'every item needs its own id');
+  console.log(`clothes: ${wardrobe.count}`);
+
   await page.evaluate(async () => {
     const { saveGame, savedGame } = await import(new URL('src/save/game-save.js', location.href).href);
     savedGame.coins = 1234;

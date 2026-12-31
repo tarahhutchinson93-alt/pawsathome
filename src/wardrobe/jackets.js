@@ -21,10 +21,11 @@ import { addItem, glossy } from './party-items.js';
 
 const SILVER = '#d5dae2';
 
-const cloth = (pat, c, size = 1) => ['cloth', { kind: 'sweater', pat, c, sz: size }];
+export const cloth = (pat, c, size = 1) => ['cloth', { kind: 'sweater', pat, c, sz: size }];
 
 /** Where on the front of the body something lies, clear of a round chest. */
-const onChest = (M, x, y, lift) => M.surf([x, y, M.hz + 0.7], [0, 0, -1]).z + M.fl * 0.96 + 0.008 + lift;
+export const onChest = (M, x, y, lift) =>
+  M.surf([x, y, M.hz + 0.7], [0, 0, -1]).z + M.fl * 0.96 + 0.008 + lift;
 
 /** A panel that hugs the chest. `edges(t)` gives its left and right side, from the top (0) to the bottom (1). */
 function chestPanel(M, top, bottom, edges, material, lift = 0) {
@@ -57,7 +58,7 @@ function chestPanel(M, top, bottom, edges, material, lift = 0) {
 const neckline = (M) => M.H + 0.075;
 const hem = (M) => M.H * 0.6;
 
-const chestStrip = (M, left, right, material, lift = 0) =>
+export const chestStrip = (M, left, right, material, lift = 0) =>
   chestPanel(M, neckline(M), hem(M), () => [left, right], material, lift);
 
 /** The open front: hoodie in the middle, a zip on each side. */
