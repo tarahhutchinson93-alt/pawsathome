@@ -9,6 +9,10 @@ export function rollBody(pet, frame, dt, time) {
   pet.root.rotation.x = pet.slope || 0; // walking up a ramp
   pet.root.rotation.y = pet.yaw + pet.spin; // whole-body roll
   /* tip over slowly, drop onto the side, then rock up onto the back; a full roll carries on over */
+  // nobody is left on their back: with nothing asking for a roll, come back upright
+  if (!pet.rolling && pet.sideRollAngle == null && pet.rollAngle) {
+    pet.sideRollAngle = 0;
+  }
   if (pet.rolling) {
     if (!pet.rollTime) {
       pet.rollTime = 0;

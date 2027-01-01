@@ -21,7 +21,7 @@ const ROUNDS = 4;
 const LABELS = { tall: 'Stand up tall', roll: 'Roll over', bow: 'Big stretch' };
 
 function strikePose(pet, key) {
-  pet.sideRollAngle = null;
+  pet.sideRollAngle = 0;
   if (key === 'tall') holdPose(pet, 'beg', angleTowardCamera(pet));
   if (key === 'bow') holdPose(pet, 'bow', angleTowardCamera(pet) + 0.6);
   if (key === 'roll') {
@@ -66,7 +66,7 @@ export function* copyRedPanda(pet) {
       } else say('A lovely pose. Not that one, but lovely.');
       yield seconds(1.3);
       exhibit.poseKey = 'rest';
-      pet.sideRollAngle = null;
+      pet.sideRollAngle = 0;
       holdPose(pet, 'sit', Math.PI, exhibit.model.o.position);
       yield seconds(0.9);
     }
@@ -76,6 +76,6 @@ export function* copyRedPanda(pet) {
     yield seconds(1.5);
   } finally {
     exhibit.poseKey = 'rest';
-    pet.sideRollAngle = null;
+    pet.sideRollAngle = 0;
   }
 }

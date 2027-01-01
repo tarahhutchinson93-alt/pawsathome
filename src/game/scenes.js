@@ -37,6 +37,7 @@ export const resetPets = () => {
     pet.rollAngle = 0;
     pet.sideRollAngle = null;
     pet.rolling = false;
+    pet.rollTime = 0;
     pet.nudgeTime = 0;
     pet.v = 0;
     pet.forcedSpeed = 0;

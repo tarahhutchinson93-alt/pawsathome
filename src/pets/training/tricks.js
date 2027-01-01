@@ -47,7 +47,8 @@ export function askForTrick(k) {
     pet.activity = 'trick';
     pet.pose = 'stand';
     pet.t = 9;
-    setTimeout(() => performTrick(pet, k), pet.model.cat ? 900 : 380);
+    // called off if they have been asked to do something else in the meantime
+    setTimeout(() => pet.activity === 'trick' && performTrick(pet, k), pet.model.cat ? 900 : 380);
   };
   if (isNear(pet, 0.15, 1.45, k === 'come' ? 0.3 : 0.95) && k !== 'come') {
     run();
@@ -127,7 +128,9 @@ export function performTrick(pet, k) {
   }
   if (k === 'roll') {
     pet.t = 3.9;
-    setTimeout(() => (pet.rolling = true), 450);
+    setTimeout(() => {
+      if (pet.activity === 'trick') pet.rolling = true;
+    }, 450);
   }
   if (k === 'jump') {
     pet.hop(0.55 * (1 - 0.65 * seniorAmount(pet.data)));

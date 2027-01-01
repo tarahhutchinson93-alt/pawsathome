@@ -391,6 +391,9 @@ export const getBlobShadowTexture = () =>
     return new THREE.CanvasTexture(c);
   })());
 
+/** Seconds before a walk is abandoned: never fewer than `least`. */
+const WALK_PATIENCE = { least: 12, perStep: 3.5 };
+
 export class Pet {
   constructor(d) {
     this.data = d;
@@ -769,6 +772,10 @@ export class Pet {
   }
   set(act, o = {}) {
     this.activity = act;
+    // a roll that has not begun is called off by walking away; one under way finishes
+    if (act === 'walk' && !this.rollTime) {
+      this.rolling = false;
+    }
     this.t = o.t ?? randomBetween(6, 3);
     this.to = o.to || null;
     this.fast = !!o.fast;
@@ -785,7 +792,8 @@ export class Pet {
       fast,
       then,
       wp,
-      t: 12,
+      // long walks and slow walkers need longer than short ones before giving up
+      t: Math.max(WALK_PATIENCE.least, Math.hypot(x - this.pos.x, z - this.pos.z) * WALK_PATIENCE.perStep),
     });
   }
   slowBlink() {
