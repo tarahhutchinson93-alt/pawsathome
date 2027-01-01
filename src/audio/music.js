@@ -614,7 +614,7 @@ export const TUNES = {
 };
 
 /** Places without a tune of their own borrow one. */
-const BORROWED_TUNES = { park: 'yard', zoo: 'farm', bistro: 'cozy' };
+const BORROWED_TUNES = { park: 'yard', zoo: 'farm', bistro: 'cozy', salon: 'cozy', vet: 'cozy' };
 const tuneForOuting = (key) => (TUNES[key] ? key : (BORROWED_TUNES[key] ?? 'woods'));
 
 export const tuneNow = () =>

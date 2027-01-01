@@ -146,6 +146,28 @@ const ACTIVITY_MENUS = {
     ROLL_ABOUT,
   ],
 
+  salon: [
+    ['spaday', 'Full spa day'],
+    ['spabath', 'Bubble bath'],
+    ['spadry', 'Blow dry'],
+    ['spabrush', 'Brush out'],
+    ['spanails', 'Nail trim'],
+    ['spatrim', 'Haircut'],
+    ['spabows', 'Finishing spritz'],
+    COPY_THE_LEADER,
+  ],
+
+  vet: [
+    ['vethello', 'Check in at the desk'],
+    ['vetweigh', 'Weigh in'],
+    ['vetcheck', 'Checkup'],
+    ['vetboost', 'Booster and sticker'],
+    ['vetteeth', 'Tooth brushing'],
+    ['vetxray', 'X-ray peek'],
+    ['vethelp', 'Help the doctor'],
+    ['vetchart', 'Read my health chart'],
+  ],
+
   bistro: [
     ['chello', 'Say hello to Toffee'],
     ['stage', 'Open mic'],

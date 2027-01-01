@@ -133,6 +133,12 @@ place there if it is a challenge on a trip. Every fifth level pays double by its
 
 Add an entry to `OUTINGS` (see `src/outings/cafe/index.js` for one that is easy to follow), then its menu in `src/activities/menus.js` and its tappable things in `SPOTS_BY_PLACE`.
 
+### Something to do at the salon or the vet clinic
+
+The two rooms are outings with `indoors: true`, so no weather falls in them. Their layout, helpers and wording are in
+`src/config/care-visits.js`, the scenery in `src/outings/care/`, and what a pet does in `src/activities/care/`. Add the
+button in `src/activities/menus.js`. A haircut is `data.trim`, the share of the coat that is left.
+
 ## Words used in the code
 
 `pet.data` is what gets saved. Its short field names, like those in `savedGame`, are part of everyone's existing saves. **Do not rename them**, or people lose their pets.

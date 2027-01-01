@@ -760,7 +760,7 @@ export class Pet {
   }
   coat() {
     const k = this.bare ? [] : this.kinds || [];
-    this.fur.material = createFurMaterial(this.model, k);
+    this.fur.material = createFurMaterial(this.model, k, this.data.trim ?? 1);
   }
   undress(b) {
     this.bare = b;

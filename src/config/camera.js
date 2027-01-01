@@ -82,6 +82,8 @@ export const CAMERA = {
     farm: { raise: 0.22, heightRatio: 0.86 },
     zoo: { raise: 0.45, heightRatio: 0.74 },
     bistro: { raise: 0.25, heightRatio: 0.85 },
+    salon: { raise: 0.3, heightRatio: 0.88 },
+    vet: { raise: 0.3, heightRatio: 0.88 },
   },
   narrowDistance: 1.22,
 };

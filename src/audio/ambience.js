@@ -28,7 +28,7 @@ export function updateAmbience(dt) {
   const k =
     session.mode !== 'play'
       ? ''
-      : session.place !== 'yard'
+      : session.place !== 'yard' || ['salon', 'vet'].includes(session.outingKey)
         ? ''
         : session.outingKey === 'beach'
           ? 'sea'

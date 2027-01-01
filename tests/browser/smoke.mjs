@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startServer } from '../../tools/serve.mjs';
 
-const PLACES = ['living', 'yard', 'park', 'beach', 'woods', 'hike', 'farm', 'zoo', 'bistro'];
+const PLACES = ['living', 'yard', 'park', 'beach', 'woods', 'hike', 'farm', 'zoo', 'bistro', 'salon', 'vet'];
 const SECONDS_PER_ACTIVITY = 6;
 const BOOT_TIMEOUT_MS = 120_000;
 

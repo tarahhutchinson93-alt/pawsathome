@@ -234,7 +234,8 @@ export function updateSeason(dt) {
       s.t = 1;
     }
   }
-  const out = session.place === 'yard' && session.mode === 'play';
+  // no weather under a roof
+  const out = session.place === 'yard' && session.mode === 'play' && !OUTINGS[session.outingKey].indoors;
   if ((season.weatherTimer -= dt) < 0) {
     season.weatherTimer = randomBetween(150, 70);
     const r = Math.random();

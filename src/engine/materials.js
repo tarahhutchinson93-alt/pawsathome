@@ -55,10 +55,11 @@ export const FUR_DIRECTION_GLSL = {
 
 export const coatTypeOf = (b) => (FUR_PATTERN_GLSL[b.ct] ? b.ct : b.curl ? 'curl' : 'plush');
 
-export function createFurMaterial(M, kinds = []) {
+/** `trim` is how long the coat has been left: 1 is as it grows, less is a haircut. */
+export function createFurMaterial(M, kinds = [], trim = 1) {
   const ct = coatTypeOf(M.b);
   const ks = [...new Set(kinds)].sort();
-  const key = 'fur' + ct + ks;
+  const key = 'fur' + ct + ks + trim;
   const bag = M.g.userData.fm || (M.g.userData.fm = {});
   return (
     bag[key] ||
@@ -67,6 +68,7 @@ export function createFurMaterial(M, kinds = []) {
         vertexColors: true,
       });
       const U = toeUniforms(M);
+      U.TRIM = { value: trim };
       U.WV = {
         value: M.b.wave ?? 0.3,
       };
@@ -74,12 +76,12 @@ export function createFurMaterial(M, kinds = []) {
       m.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, U);
         s.vertexShader =
-          'attribute float shell;varying float vS;varying float vF;\n' +
+          'attribute float shell;uniform float TRIM;varying float vS;varying float vF;\n' +
           FUR_VERTEX_HEADER +
           s.vertexShader.replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
- vS=shell;vF=fur;vP=position;vReg=reg;vN0=normal;transformed+=(normal*shell+${FUR_DIRECTION_GLSL[ct]})*fur;`,
+ vS=shell;vF=fur;vP=position;vReg=reg;vN0=normal;transformed+=(normal*shell+${FUR_DIRECTION_GLSL[ct]})*fur*TRIM;`,
           );
         s.fragmentShader =
           'varying float vS;varying float vF;varying vec3 vP;varying vec4 vReg;varying vec3 vN0;uniform float WV;uniform vec4 D,E,G;\n' +

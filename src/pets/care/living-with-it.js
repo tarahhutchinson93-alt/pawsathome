@@ -42,7 +42,7 @@ const STARTLE = {
 };
 const KNOWN_ROOM = { share: 0.5, stillBumps: 0.35 };
 /** Outings with paving instead of grass, sand or snow. */
-const PAVED = ['bistro'];
+const PAVED = ['bistro', 'salon', 'vet'];
 
 const isOutdoors = () => session.place === 'yard';
 const isSoftGround = () => isOutdoors() && !PAVED.includes(session.outingKey);

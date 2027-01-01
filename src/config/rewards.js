@@ -251,5 +251,7 @@ export const REWARDS = {
   toastBiscuits: { coins: 1, cooldownSeconds: 10 },
   decoratePupcake: { coins: 2, cooldownSeconds: 30 },
   cozyNap: { coins: 1, cooldownSeconds: 30 },
+  salonVisit: { coins: 3, cooldownSeconds: 30 },
+  vetVisit: { coins: 3, cooldownSeconds: 30 },
   milkFoamArt: { cooldownSeconds: 10 },
 };
