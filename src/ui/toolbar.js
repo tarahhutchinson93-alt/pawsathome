@@ -1,6 +1,7 @@
 /**
  * Interface
  */
+import { groomLabel } from '../pets/care/coat-type.js';
 import { activityProps, startActivity } from '../activities/home/base-activities.js';
 import { blowBubbles, bubbles, popBubble } from '../activities/home/bubbles.js';
 import { activityMenuFor } from '../activities/menus.js';
@@ -340,7 +341,8 @@ export const drawTray = extensible(function () {
         session.place === 'yard' && session.outingKey === 'yard'
           ? SEASONAL_ACTIVITIES[season.index].map((q) => q[0])
           : [];
-      for (const [k, n] of [...L].sort((a, b) => sk.includes(b[0]) - sk.includes(a[0]))) {
+      for (const [k, label] of [...L].sort((a, b) => sk.includes(b[0]) - sk.includes(a[0]))) {
+        const n = groomLabel(k, session.selectedPet, label);
         A.push(createElement('button', n, () => startActivity(k)));
       }
     }

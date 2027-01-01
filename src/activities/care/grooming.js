@@ -1,6 +1,6 @@
 /** At the salon: bath, blow dry, brushing, nails, a haircut and a finishing spritz. */
 import { BOWS, CARE_SCHEDULE, KNOTS_TO_FIND, SHAMPOOS, STAMP_CARD, WATER } from '../../config/care-needs.js';
-import { GROOMER_CHAT, SALON, SPRITZES, TAPS, TRIMS } from '../../config/care-visits.js';
+import { GROOMER_CHAT, SALON, SPRITZES, TAPS } from '../../config/care-visits.js';
 import { REWARDS } from '../../config/rewards.js';
 import { sound } from '../../audio/sound-effects.js';
 import { pick, randomBetween } from '../../core/helpers.js';
@@ -10,11 +10,13 @@ import { emitParticles } from '../../engine/particles.js';
 import { sphere } from '../../engine/shapes.js';
 import { earnCoins } from '../../game/coins.js';
 import { changeNeed, say } from '../../game/session.js';
+import { scene } from '../../engine/renderer.js';
 import { brush, clippers, dryer } from '../../outings/care/salon-models.js';
 import { writeDiary } from '../../pets/personality/nature.js';
 import { holdPose } from '../../scripting/script-runner.js';
-import { TOOLS } from '../../outings/care/care-looks-models.js';
+import { fluff, TOOLS } from '../../outings/care/care-looks-models.js';
 import { chartOf, markGroomed } from '../../pets/care/care-needs.js';
+import { coatOf, coatTypeOf } from '../../pets/care/coat-type.js';
 import { careRooms } from '../../state/care-rooms.js';
 import { overTime } from '../activity-kit.js';
 import { pickOne } from '../outings/countryside-activities.js';
@@ -35,6 +37,11 @@ const SPRITZ_PUFFS = 3;
 const WAVE_AMOUNT = 0.3;
 const JOY_AFTER_A_VISIT = 12;
 const FOAM_BONE = 'chest';
+const CLUMPS_PER_STROKE = 3;
+const CLUMP_SIZE = 1.9;
+const PILE_SIDE = { near: 0.35, far: 0.85 };
+const STROKES = { short: 3, double: 5, skin: 3 };
+const RAKE_FROM_SIDE = 4;
 
 function addFoam(pet, bubbles, color) {
   const bone = pet.bones[FOAM_BONE];
@@ -200,12 +207,56 @@ function* nails(pet) {
   });
 }
 
-function* haircut(pet) {
-  const choice = yield* pickOne(
-    `What shall we do with ${pet.data.name}’s coat?`,
-    TRIMS.map(({ label }) => label),
-  );
-  const style = TRIMS[choice];
+/** Loose fur raked out, piling up beside them in their own color. */
+function* deshedding(pet, strokes) {
+  const clumps = [];
+  const M = pet.model;
+  const size = pet.root.scale.x;
+  try {
+    yield* holding(brush(), function* (tool) {
+      tool.position.copy(onPet(pet, 0.5, 0.5, 1.6));
+      say('The shedding rake gets the loose fur out before it ends up on the sofa.');
+      yield* tapAlong('Rake', strokes, function* () {
+        yield* stroke(pet, tool, 1.2, () => {});
+        for (let i = 0; i < CLUMPS_PER_STROKE; i++) {
+          const skin = M.surf([M.Rb * RAKE_FROM_SIDE, M.H + M.Rb * randomBetween(0.6), 0], [-1, 0, 0]);
+          const clump = fluff(M, skin);
+          clump.scale.setScalar(size * CLUMP_SIZE);
+          // they land on the table top, either side of the paws
+          const across = (chance(0.5) ? 1 : -1) * randomBetween(PILE_SIDE.far, PILE_SIDE.near);
+          clump.position.set(pet.pos.x + across, pet.pos.y + 0.04, pet.pos.z + randomBetween(0.35, -0.15));
+          clump.rotation.y = randomBetween(6);
+          scene.add(clump);
+          clumps.push(clump);
+        }
+        pet.delight = 0.6;
+        sound.pop();
+      });
+      say(`Look at that pile. It is nearly a second ${pet.data.name}.`);
+      yield seconds(2.4);
+    });
+  } finally {
+    for (const clump of clumps) {
+      clump.removeFromParent();
+      clump.traverse((part) => {
+        part.geometry?.dispose();
+        part.material?.dispose();
+      });
+    }
+  }
+}
+
+function setTrim(pet, trim) {
+  if ((pet.data.trim ?? 1) === trim) return false;
+  pet.data.trim = trim;
+  pet.coat();
+  return true;
+}
+
+function* cutting(pet, styles) {
+  const labels = styles.map((style) => (pet.model.cat && style.catLabel) || style.label);
+  const choice = yield* pickOne(`What shall we do with ${pet.data.name}’s coat?`, labels);
+  const style = styles[choice];
   if ((pet.data.trim ?? 1) !== style.trim) {
     yield* holding(clippers(), function* (tool) {
       let snip = 0;
@@ -217,12 +268,44 @@ function* haircut(pet) {
         }
       });
     });
-    pet.data.trim = style.trim;
-    pet.coat();
-    writeDiary(`${pet.data.name} had a haircut: ${style.label.toLowerCase()}.`);
+    setTrim(pet, style.trim);
+    writeDiary(`${pet.data.name} had a groom: ${labels[choice].toLowerCase()}.`);
   }
   emitParticles('star', onPet(pet, 0.5, 0, 1.4), 8, { z: 0.35 });
   say(style.says.replaceAll('{pet}', pet.data.name));
+}
+
+function* skinCare(pet) {
+  yield* holding(TOOLS.cloth(), function* (tool) {
+    say('No fur to cut here. Bare skin gets oily, so a gentle wipe and some lotion.');
+    yield seconds(1.5);
+    yield* tapAlong('Wipe', STROKES.skin, function* () {
+      tool.position.copy(onPet(pet, 0.5, 0.9, 1.2));
+      yield* stroke(pet, tool, 1.2, () => {});
+      emitParticles('star', tool.position, 3, { z: 0.12 });
+    });
+    say(`${pet.data.name} is soft as a warm peach.`);
+    yield seconds(1.5);
+  });
+}
+
+/** The groomer does whatever suits the coat: only some of them are ever cut. */
+function* coatCare(pet) {
+  const type = coatTypeOf(pet.data);
+  const { name, care, styles } = coatOf(pet.data);
+  say(`${name}. ${care}`);
+  yield seconds(3);
+  if (type === 'hairless') {
+    yield* skinCare(pet);
+    return;
+  }
+  if (type === 'short' || type === 'double') {
+    // coats that are not cut go back to their natural length
+    if (type === 'short') setTrim(pet, 1);
+    yield* deshedding(pet, type === 'double' ? STROKES.double : STROKES.short);
+    writeDiary(`${pet.data.name} was deshedded at the salon.`);
+  }
+  if (styles) yield* cutting(pet, styles);
 }
 
 function* spritz(pet) {
@@ -320,7 +403,7 @@ export const bubbleBath = visit(SALON.tub, 'in the bubble bath', washing);
 export const blowDry = visit(SALON.table, 'getting a blow dry', drying);
 export const brushOut = visit(SALON.table, 'being brushed', brushing);
 export const nailTrim = visit(SALON.table, 'having a nail trim', nails);
-export const getHaircut = visit(SALON.table, 'getting a haircut', haircut);
+export const getHaircut = visit(SALON.table, 'getting their coat done', coatCare);
 export const finishingSpritz = visit(SALON.chair, 'admiring the mirror', spritz);
 export const earTidy = visit(SALON.table, 'having ears cleaned', ears);
 export const pawBalm = visit(SALON.table, 'getting paw care', pawCare);

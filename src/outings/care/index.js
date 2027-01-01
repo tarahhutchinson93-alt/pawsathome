@@ -1,4 +1,5 @@
 /** Two indoor day trips for looking after pets: a grooming salon and a vet clinic. */
+import { groomLabel } from '../../pets/care/coat-type.js';
 import * as THREE from 'three';
 import {
   CARE_ROOM,
@@ -103,7 +104,7 @@ const spot = (n, x, z, tapHeight, radius, actions) => ({
   h: [[x, tapHeight, z, radius]],
   x,
   z: z + 0.9,
-  a: actions.map(([label, key]) => [label, 2, startsActivity(key)]),
+  a: actions.map(([label, key]) => [groomLabel(key, session.selectedPet, label), 2, startsActivity(key)]),
 });
 
 const salonSpots = () => [

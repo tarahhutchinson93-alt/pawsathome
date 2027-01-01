@@ -48,6 +48,43 @@ export function knot(M, spot, side) {
   return g;
 }
 
+/** A soft wad of shed fur in the pet’s own color. */
+export function fluff(M, spot) {
+  const color = coatColorAt(M, spot);
+  const soft = new THREE.MeshStandardMaterial({
+    roughness: 1,
+    color,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+  });
+  const puff = new THREE.IcosahedronGeometry(M.Rb * 0.1, 1);
+  const hair = new THREE.ConeGeometry(M.Rb * 0.006, M.Rb * 0.2, 3);
+  const g = new THREE.Group();
+  for (let i = 0; i < 5; i++) {
+    const wisp = new THREE.Mesh(puff, soft);
+    wisp.position.set(
+      Math.cos(i * 2.4) * M.Rb * 0.08,
+      Math.sin(i * 1.7) * M.Rb * 0.04,
+      Math.sin(i * 2.4) * M.Rb * 0.06,
+    );
+    g.add(wisp);
+  }
+  // loose hairs sticking out every way, so it reads as fur and not as pebbles
+  const strandColor = new THREE.MeshStandardMaterial({ roughness: 1, color });
+  for (let i = 0; i < 40; i++) {
+    const strand = new THREE.Mesh(hair, strandColor);
+    strand.position.set(
+      Math.cos(i * 2.4) * M.Rb * 0.13,
+      Math.sin(i * 1.3) * M.Rb * 0.06,
+      Math.sin(i * 2.4) * M.Rb * 0.1,
+    );
+    strand.rotation.set(Math.sin(i * 3.1) * 1.6, i, Math.cos(i * 1.9) * 1.6);
+    g.add(strand);
+  }
+  return g;
+}
+
 export function headBow(size, color) {
   const cloth = fabric(color);
   const g = group(sphere(size * 0.12, cloth, 0, 0, 0, 1, 1, 1, 10));

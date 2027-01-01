@@ -1,6 +1,7 @@
 /**
  * The pet card: age, nature, friends and diary
  */
+import { coatOf } from '../pets/care/coat-type.js';
 import { describeOwnWays } from '../pets/personality/own-ways.js';
 import { sound } from '../audio/sound-effects.js';
 import { CAFE_REGULARS } from '../config/cafe.js';
@@ -86,6 +87,7 @@ export function openCard(p = session.selectedPet) {
   byId('cL').replaceChildren(
     I2('Birthday', d.due ? 'Today! Throw a party to celebrate' : nextText(d)),
     I2('Personality', PERSONALITIES[d.pn].n + '. ' + d.name + ' ' + PERSONALITIES[d.pn].d + '.'),
+    I2('Coat', `${coatOf(d).name}. ${coatOf(d).care}`),
     ...describeOwnWays(d).map(([title, text]) => I2(title, text)),
     ...(strongestDrive(d).length
       ? [

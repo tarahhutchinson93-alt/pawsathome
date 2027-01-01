@@ -23,11 +23,6 @@ export const GROOMER = { id: 'cCoco', breed: 'poodle', name: 'Coco', age: 40 };
 export const DOCTOR = { id: 'cMaple', breed: 'golden', name: 'Dr. Maple', age: 60 };
 
 /** How long the fur is left, shortest last. */
-export const TRIMS = [
-  { label: 'Full fluff', trim: 1, says: '{pet} is every bit as fluffy as nature intended.' },
-  { label: 'Neat trim', trim: 0.65, says: 'A tidy trim. {pet} looks very smart.' },
-  { label: 'Summer cut', trim: 0.35, says: 'Short and breezy. {pet} feels ten degrees cooler.' },
-];
 
 export const SPRITZES = [
   ['Lavender', 'like a sleepy garden'],
