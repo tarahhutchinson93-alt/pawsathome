@@ -55,6 +55,7 @@ export const savedGame = {
   zoo: {},
   crafts: [],
   friends: {},
+  care: {},
 };
 
 export const isValidSave = (o) =>

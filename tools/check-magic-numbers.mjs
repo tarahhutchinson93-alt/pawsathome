@@ -17,7 +17,7 @@ const SELF_EXPLANATORY = new Set([0, 1, 2]);
 const EXEMPT_FOLDERS = new Set(['config']);
 /** Whole files of shapes: the coordinates are the drawing. */
 const MODEL_FILES =
-  /^(creatures\/zoo\/|outings\/stops\/stop-models|outings\/care\/(salon|vet)-models|pets\/care\/care-gear|wardrobe\/(jackets|more-shoes|pretty-things)|crafts\/(prints|designs|craft-models)|house\/(garden-patio|furniture\/shapes-for-furniture)|outings\/scenery-kit|outings\/zoo\/(landmarks|train|trackside|carousel)|outings\/cafe\/(furnishings|menu-models|cozy-models))/;
+  /^(creatures\/zoo\/|outings\/stops\/stop-models|outings\/care\/(salon|vet|care-looks)-models|pets\/care\/care-gear|wardrobe\/(jackets|more-shoes|pretty-things)|crafts\/(prints|designs|craft-models)|house\/(garden-patio|furniture\/shapes-for-furniture)|outings\/scenery-kit|outings\/zoo\/(landmarks|train|trackside|carousel)|outings\/cafe\/(furnishings|menu-models|cozy-models))/;
 const DRAWING_CALLS =
   /^(sphere|cylinder|torus|roundedBox|capGeometry|extrude|vec3|color|placeAt|group|noise|smoothstep|flatRing|coneModel|canvasTexture|hashNoise|loftBody|softBody|ellipse|arc|quadraticCurveTo|bezierCurveTo|moveTo|lineTo|fillRect|set|setScalar|multiplyScalar|synthesizeVoice|tone|emitParticles|holdPose|headPoint|lerp|clamp|seconds|chance|randomBetween|pointOn|enjoy|tiltHead|animateOver|changeNeed|climbOn|slumber|open|hop|createLegs|softEar|bigEye|groundPatch|waterPatch|signBoard|lightString|frameActivity|walkAllTheWay|leapOnto|leapDown|overTime|tapInTime|celebrate|playNotes|translate|rotate|scale|roundRect|strokeRect|lerpVectors|ellipse|patch|add|push|swing|strollTo|growFriendship|pop|setY|glossy|freeCell|pointAt|visitStop|carry|dot|oval|drawPaw|onPet|hopUp|stroke|puffing|spot|panel|spread)$/;
 

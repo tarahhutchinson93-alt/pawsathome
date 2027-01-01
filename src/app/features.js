@@ -89,6 +89,8 @@ import { setup as setupBistro } from '../outings/cafe/index.js';
 import { setup as setupBistroActivities } from '../activities/cafe/index.js';
 import { setup as setupCareVisits } from '../outings/care/index.js';
 import { setup as setupCareVisitActivities } from '../activities/care/index.js';
+import { setup as setupCareNeeds } from '../pets/care/care-needs.js';
+import { setup as setupCareNotice } from '../ui/care-notice.js';
 import { setup as setupLivingWithIt } from '../pets/care/living-with-it.js';
 import { setup as setupPracticeTogether } from '../activities/home/practice-together.js';
 import { setup as setupCareGearList } from '../ui/care-gear-list.js';
@@ -200,5 +202,7 @@ export const FEATURES = [
   setupPracticeTogether,
   setupCareGearList,
   setupLeaveButton,
+  setupCareNeeds,
+  setupCareNotice,
   setupBootstrap,
 ];

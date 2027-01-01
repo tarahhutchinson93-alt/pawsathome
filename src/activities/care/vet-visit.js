@@ -8,6 +8,7 @@ import {
   XRAY_PARTS,
   XRAY_QUESTIONS,
 } from '../../config/care-visits.js';
+import { AILMENTS, HEALTH_QUIZ } from '../../config/care-needs.js';
 import { sound } from '../../audio/sound-effects.js';
 import { pick, randomBetween, vec3 } from '../../core/helpers.js';
 import { seconds } from '../../core/units.js';
@@ -17,6 +18,8 @@ import { frameActivity } from '../../input/overview.js';
 import { angleTowardCamera } from '../../outings/beach.js';
 import { lightUp, sticker, toothbrush } from '../../outings/care/vet-models.js';
 import { setStatus } from '../../pets/behavior/furniture-use.js';
+import { TOOLS } from '../../outings/care/care-looks-models.js';
+import { ailmentOf, chartOf, cure, setTroublesOff, today } from '../../pets/care/care-needs.js';
 import { careOf } from '../../pets/care/special-needs.js';
 import { adultScale, petScale, seniorAmount, weightOf } from '../../pets/growth/life-stages.js';
 import { writeDiary } from '../../pets/personality/nature.js';
@@ -39,10 +42,6 @@ const SAME_WEIGHT = 0.5;
 const CUDDLE_SECONDS = 4;
 const TREAT_FOOD = 4;
 const CHARTED_ENTRIES = 3;
-
-/** Notes the clinic keeps on each pet. */
-const chartOf = (pet) => (pet.data.health ??= { weights: [] });
-const today = () => new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
 /** Young pets weigh much less than they will: weight grows with the cube of their size. */
 export const poundsOf = (data) =>
@@ -154,6 +153,13 @@ function* examining(pet) {
   });
   const notes = findings(pet);
   chartOf(pet).checkup = today();
+  const ailment = ailmentOf(pet);
+  if (ailment) {
+    say(`Dr. Maple spots something: ${pet.data.name} ${ailment.notice}. Let’s treat it.`);
+    yield seconds(2.5);
+    yield* treating(pet);
+    return;
+  }
   say(
     notes.length
       ? `Dr. Maple says ${pet.data.name} ${notes.join(', and ')}.`
@@ -283,19 +289,133 @@ export function* helpTheDoctor(pet) {
   }
 }
 
+/** Tools are drawn a little large, so they can be seen on a phone. */
+const TOOL_SIZE = 1.5;
+
+/** The steps for one trouble, then a question about looking after them at home. */
+function* treating(pet) {
+  const ailment = ailmentOf(pet);
+  for (const [button, times, done, toolName] of ailment.steps) {
+    const work = function* (tool) {
+      tool?.scale.setScalar(TOOL_SIZE);
+      yield* tapAlong(button, times, function* (i) {
+        if (toolName === 'heartbeat') sound.tone(110, 70, 0.12, 'sine', 0.22);
+        else sound.pop();
+        if (tool) {
+          yield* overTime(0.6, (progress) => {
+            tool.position.copy(onPet(pet, 0.9, 0.9, 0.3));
+            tool.position.x += Math.sin(progress * Math.PI * 4) * 0.08;
+            tool.rotation.y = i + progress;
+          });
+        }
+        emitParticles('star', onPet(pet, 0.85, 0.6, 0.8), 2, { z: 0.08 });
+        pet.delight = 0.4;
+        yield seconds(0.3);
+      });
+      say(done);
+      yield seconds(1.8);
+    };
+    if (toolName) yield* holding(TOOLS[toolName](), work);
+    else yield* work(null);
+  }
+  const [question, choices] = ailment.after;
+  const options = shuffled(choices);
+  const choice = yield* pickOne(question, options);
+  say(
+    options[choice] === choices[0]
+      ? 'Exactly right.'
+      : `Dr. Maple says: ${choices[0].toLowerCase()} is best.`,
+  );
+  yield seconds(1.8);
+  writeDiary(`Dr. Maple treated ${pet.data.name}: ${ailment.name.toLowerCase()}.`);
+  cure(pet);
+  emitParticles('heart', pet.headPos(), 6);
+  say(`All better! ${pet.data.name} earned a “So brave” sticker.`);
+  yield seconds(2);
+}
+
+/** Tell the doctor what you saw. Any answer gets there, with a little help. */
+function* describing(pet) {
+  const ailment = ailmentOf(pet);
+  const others = shuffled(Object.values(AILMENTS).filter((other) => other !== ailment)).slice(0, 2);
+  const options = shuffled([ailment, ...others]);
+  const choice = yield* pickOne(
+    `What have you noticed about ${pet.data.name}?`,
+    options.map(({ clue }) => clue),
+  );
+  say(
+    options[choice] === ailment
+      ? 'Good noticing. That helps a lot.'
+      : `Dr. Maple looks closely: “I think it is more like this: ${ailment.clue.toLowerCase()}.”`,
+  );
+  yield seconds(2.4);
+}
+
+export function* treatTrouble(pet) {
+  if (!ailmentOf(pet)) {
+    holdPose(pet, 'sit', TO_THE_FRONT, null);
+    say(`${pet.data.name} is feeling fine. Nothing to treat today.`);
+    yield seconds(3);
+    return;
+  }
+  yield* visit(VET.table, 'seeing Dr. Maple', function* (patient) {
+    yield* describing(patient);
+    yield* treating(patient);
+  })(pet);
+}
+
+export function* healthQuiz(pet) {
+  frameActivity(pet, () => [VET.desk.x, 0.85, VET.desk.z + 0.4, 3.4, 4.4, 0.2, 0]);
+  setStatus(pet, 'learning about pet care');
+  yield* walkAllTheWay(pet, VET.desk.x + 1.55, VET.desk.z + 1);
+  holdPose(pet, 'sit', Math.PI * 1.25, careRooms.doctor.headPos());
+  let score = 0;
+  for (const [question, choices] of shuffled(HEALTH_QUIZ).slice(0, XRAY_QUESTIONS)) {
+    const options = shuffled(choices);
+    const choice = yield* pickOne(question, options);
+    const isRight = options[choice] === choices[0];
+    score += isRight ? 1 : 0;
+    if (isRight) sound.coin();
+    say(isRight ? 'That’s right!' : `The safe answer: ${choices[0].toLowerCase()}.`);
+    yield seconds(2.2);
+  }
+  cheer(careRooms.doctor);
+  say(`${score} out of ${XRAY_QUESTIONS}. Dr. Maple is proud of you.`);
+  yield seconds(1.5);
+  yield* finish(pet, 'vetVisit', JOY.visit);
+}
+
+/** Surprise troubles can be turned off, for anybody who would rather not have them. */
+export function* chooseTroubles(pet) {
+  holdPose(pet, 'sit', TO_THE_FRONT, null);
+  const choice = yield* pickOne('Should pets sometimes feel poorly?', [
+    'Yes, now and then',
+    'No, keep them well',
+  ]);
+  setTroublesOff(choice === 1);
+  if (choice === 1) cure(pet);
+  say(choice === 1 ? 'No more surprise sniffles.' : 'Dr. Maple will be here if anything comes up.');
+  yield seconds(2.5);
+}
+
 export function* readChart(pet) {
   const { health } = pet.data;
   holdPose(pet, 'sit', TO_THE_FRONT, null);
-  if (!health?.weights.length && !health?.checkup) {
+  if (!health?.weights?.length && !health?.checkup && !health?.history?.length) {
     say(`${pet.data.name}’s chart is empty. Try the scale or a checkup.`);
   } else {
-    const weights = health.weights.slice(-CHARTED_ENTRIES).map(([day, value]) => `${day}: ${pounds(value)}`);
+    const weights = (health.weights ?? [])
+      .slice(-CHARTED_ENTRIES)
+      .map(([day, value]) => `${day}: ${pounds(value)}`);
     say(
       [
         `${pet.data.name}’s chart.`,
         weights.length ? `Weight, ${weights.join(', ')}.` : '',
         health.checkup ? `Last checkup ${health.checkup}.` : '',
         health.booster ? `Last booster ${health.booster}.` : '',
+        health.history?.length
+          ? `Treated for ${health.history.map(([, name]) => name.toLowerCase()).join(', ')}.`
+          : '',
       ]
         .filter(Boolean)
         .join(' '),

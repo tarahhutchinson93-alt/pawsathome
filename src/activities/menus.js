@@ -148,16 +148,20 @@ const ACTIVITY_MENUS = {
 
   salon: [
     ['spaday', 'Full spa day'],
+    ['spatidy', 'Wash and brush'],
     ['spabath', 'Bubble bath'],
     ['spadry', 'Blow dry'],
     ['spabrush', 'Brush out'],
     ['spanails', 'Nail trim'],
+    ['spapaws', 'Paw balm'],
+    ['spaears', 'Ear cleaning'],
     ['spatrim', 'Haircut'],
     ['spabows', 'Finishing spritz'],
     COPY_THE_LEADER,
   ],
 
   vet: [
+    ['vettreat', 'Treat what’s wrong'],
     ['vethello', 'Check in at the desk'],
     ['vetweigh', 'Weigh in'],
     ['vetcheck', 'Checkup'],
@@ -166,6 +170,8 @@ const ACTIVITY_MENUS = {
     ['vetxray', 'X-ray peek'],
     ['vethelp', 'Help the doctor'],
     ['vetchart', 'Read my health chart'],
+    ['vetquiz', 'Pet care quiz'],
+    ['vettroubles', 'Surprise sniffles on or off'],
   ],
 
   bistro: [

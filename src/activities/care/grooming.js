@@ -1,4 +1,5 @@
 /** At the salon: bath, blow dry, brushing, nails, a haircut and a finishing spritz. */
+import { BOWS, CARE_SCHEDULE, KNOTS_TO_FIND, SHAMPOOS, STAMP_CARD, WATER } from '../../config/care-needs.js';
 import { GROOMER_CHAT, SALON, SPRITZES, TAPS, TRIMS } from '../../config/care-visits.js';
 import { REWARDS } from '../../config/rewards.js';
 import { sound } from '../../audio/sound-effects.js';
@@ -12,6 +13,8 @@ import { changeNeed, say } from '../../game/session.js';
 import { brush, clippers, dryer } from '../../outings/care/salon-models.js';
 import { writeDiary } from '../../pets/personality/nature.js';
 import { holdPose } from '../../scripting/script-runner.js';
+import { TOOLS } from '../../outings/care/care-looks-models.js';
+import { chartOf, markGroomed } from '../../pets/care/care-needs.js';
 import { careRooms } from '../../state/care-rooms.js';
 import { overTime } from '../activity-kit.js';
 import { pickOne } from '../outings/countryside-activities.js';
@@ -33,12 +36,12 @@ const WAVE_AMOUNT = 0.3;
 const JOY_AFTER_A_VISIT = 12;
 const FOAM_BONE = 'chest';
 
-function addFoam(pet, bubbles) {
+function addFoam(pet, bubbles, color) {
   const bone = pet.bones[FOAM_BONE];
   for (let i = 0; i < FOAM_PER_SCRUB; i++) {
     const bubble = sphere(
       randomBetween(0.085, 0.045),
-      matte('#fff', { emissive: '#cfe8f2', emissiveIntensity: 0.25 }),
+      matte(color, { emissive: color, emissiveIntensity: 0.15 }),
     );
     const at = onPet(pet, randomBetween(1), randomBetween(1, -1), randomBetween(1.25, 0.4));
     bubble.position.copy(bone.worldToLocal(at));
@@ -57,13 +60,26 @@ function popFoam(bubbles, count) {
 function* washing(pet) {
   const bubbles = [];
   try {
+    const [shampoo, color] =
+      SHAMPOOS[
+        yield* pickOne(
+          'Which shampoo?',
+          SHAMPOOS.map(([name]) => name),
+        )
+      ];
+    const water = yield* pickOne(
+      'How warm should the water be?',
+      WATER.map(([name]) => name),
+    );
+    say(WATER[water][1]);
+    yield seconds(2.2);
     pet.undress(true);
-    say(`Warm water, coming up. Help scrub ${pet.data.name}!`);
+    say(`${shampoo} it is. Warm water, coming up. Help scrub ${pet.data.name}!`);
     emitParticles('drop', onPet(pet, 0.5, 0, 2.5), 14, { z: 0.35, g: 4 });
     sound.splash();
     yield seconds(1.2);
     yield* tapAlong('Scrub!', TAPS.scrub, function* () {
-      addFoam(pet, bubbles);
+      addFoam(pet, bubbles, color);
       sound.splash();
       emitParticles('bub', onPet(pet, 0.5, 0, 1.6), 5, { z: 0.3 });
       holdPose(pet, 'stand', TO_THE_FRONT, null);
@@ -80,6 +96,18 @@ function* washing(pet) {
     say(`Shake, shake, shake! Coco saw that coming. You did not.`);
     emitParticles('drop', pet.headPos(), 18, { z: 0.6, g: 3 });
     yield seconds(1.5);
+    yield* holding(TOOLS.towel(), function* (towel) {
+      towel.position.copy(onPet(pet, 0.5, 0, 1.25));
+      towel.scale.setScalar(pet.root.scale.x);
+      say('Into a fluffy towel.');
+      yield* tapAlong('Rub dry', 3, function* (i) {
+        towel.position.copy(onPet(pet, 0.25 + i * 0.25, 0, 1.25));
+        pet.delight = 0.8;
+        emitParticles('star', towel.position, 3, { z: 0.15 });
+        yield seconds(0.4);
+      });
+    });
+    markGroomed(pet);
     pet.data.clean = 100;
     earnCoins(REWARDS.bath.coins, 'bath');
   } finally {
@@ -115,7 +143,27 @@ function* drying(pet) {
   });
 }
 
+/** Find the knots and tease each one out before brushing. */
+function* detangling(pet) {
+  const knots = KNOTS_TO_FIND;
+  try {
+    pet.isBeingDetangled = knots;
+    say('A few knots are hiding in there. Tease them out gently.');
+    yield* tapAlong('Tease it out', knots, function* (i) {
+      pet.isBeingDetangled = knots - 1 - i;
+      sound.pop();
+      emitParticles('star', onPet(pet, 0.5, 0.9, 1.5), 4, { z: 0.15 });
+      pet.delight = 0.5;
+      yield seconds(0.7);
+    });
+  } finally {
+    markGroomed(pet);
+    delete pet.isBeingDetangled;
+  }
+}
+
 function* brushing(pet) {
+  yield* detangling(pet);
   yield* holding(brush(), function* (tool) {
     tool.position.copy(onPet(pet, 0.5, 0.5, 1.6));
     say('Long, gentle strokes.');
@@ -190,7 +238,63 @@ function* spritz(pet) {
   holdPose(pet, 'sit', TO_THE_FRONT, null);
   pet.delight = 1;
   say(`${pet.data.name} smells ${SPRITZES[choice][1]}.`);
+  yield seconds(2);
+  const [, color] =
+    BOWS[
+      yield* pickOne(
+        'A bow to go home in?',
+        BOWS.map(([name]) => name),
+      )
+    ];
+  const health = chartOf(pet);
+  health.bow = color;
+  health.bowFor = color ? CARE_SCHEDULE.bowStays : 0;
+  if (color) sound.yay();
   yield seconds(1.5);
+}
+
+function* ears(pet) {
+  yield* holding(TOOLS.cloth(), function* (tool) {
+    say('Soft wipes, only where you can see.');
+    yield* tapAlong('Wipe', 4, function* (i) {
+      const side = i < 2 ? -1 : 1;
+      yield* overTime(0.7, (progress) => {
+        tool.position.copy(pet.headPos());
+        tool.position.x += side * (0.22 + Math.sin(progress * Math.PI * 4) * 0.04) * pet.root.scale.x;
+        tool.position.z += 0.2;
+      });
+      emitParticles('star', tool.position, 2, { z: 0.05 });
+      if (i === 1) say('One clean ear. Now the other.');
+    });
+    pet.shake = 0.8;
+    say(`Both ears done. ${pet.data.name} can hear a treat from here.`);
+    yield seconds(1.5);
+  });
+}
+
+function* pawCare(pet) {
+  say('A dab of balm keeps pads soft.');
+  yield seconds(1.2);
+  yield* tapAlong('Dab', PAWS.length, function* (i) {
+    emitParticles('heart', onPet(pet, i % 2 ? 0.1 : 0.9, i % 2 ? 1.2 : -1.2, -1), 2, { z: 0.08 });
+    sound.tone(700, 950, 0.1, 'sine', 0.07);
+    say(`The ${PAWS[i]} paw is soft and smooth.`);
+    yield seconds(0.6);
+  });
+}
+
+/** Coco stamps the card once a sitting, however many treatments are in it. */
+function stampTheCard(pet) {
+  if (pet.isOnPackage) return;
+  const health = chartOf(pet);
+  health.stamps = (health.stamps ?? 0) + 1;
+  const filled = health.stamps % STAMP_CARD.size;
+  if (filled) {
+    say(`${pick(GROOMER_CHAT).replaceAll('{pet}', pet.data.name)} Stamp ${filled} of ${STAMP_CARD.size}.`);
+    return;
+  }
+  earnCoins(STAMP_CARD.coins, 'salonCard');
+  say(`The stamp card is full! ${STAMP_CARD.coins} bonus coins.`);
 }
 
 /** One visit to one station: up, the job, a pat from Coco, and down again. */
@@ -205,7 +309,7 @@ const visit = (station, status, job) =>
       yield seconds(1.4);
       yield* hopDown(pet, station);
       isUp = false;
-      say(pick(GROOMER_CHAT).replaceAll('{pet}', pet.data.name));
+      stampTheCard(pet);
       yield* finish(pet, 'salonVisit', JOY_AFTER_A_VISIT);
     } finally {
       if (isUp) pet.free = false;
@@ -218,14 +322,38 @@ export const brushOut = visit(SALON.table, 'being brushed', brushing);
 export const nailTrim = visit(SALON.table, 'having a nail trim', nails);
 export const getHaircut = visit(SALON.table, 'getting a haircut', haircut);
 export const finishingSpritz = visit(SALON.chair, 'admiring the mirror', spritz);
+export const earTidy = visit(SALON.table, 'having ears cleaned', ears);
+export const pawBalm = visit(SALON.table, 'getting paw care', pawCare);
+
+/** Several treatments in a row, with one stamp at the end. */
+function* asOnePackage(pet, treatments) {
+  try {
+    pet.isOnPackage = true;
+    for (const treatment of treatments) yield* treatment(pet);
+  } finally {
+    delete pet.isOnPackage;
+  }
+  stampTheCard(pet);
+  yield seconds(2);
+}
+
+/** The quick one: a wash and a brush. */
+export function* washAndBrush(pet) {
+  yield* asOnePackage(pet, [bubbleBath, brushOut]);
+  say(`${pet.data.name} looks wonderful.`);
+}
 
 export function* spaDay(pet) {
-  yield* bubbleBath(pet);
-  yield* blowDry(pet);
-  yield* brushOut(pet);
-  yield* nailTrim(pet);
-  yield* getHaircut(pet);
-  yield* finishingSpritz(pet);
+  yield* asOnePackage(pet, [
+    bubbleBath,
+    blowDry,
+    brushOut,
+    nailTrim,
+    pawBalm,
+    earTidy,
+    getHaircut,
+    finishingSpritz,
+  ]);
   writeDiary(`${pet.data.name} had a whole spa day.`);
   say(`A whole spa day! ${pet.data.name} is spotless and very pleased about it.`);
 }

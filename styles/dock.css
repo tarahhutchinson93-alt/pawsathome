@@ -119,3 +119,25 @@
   width: 20px;
   height: 20px;
 }
+
+#nudge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 800;
+  max-width: min(94vw, 460px);
+}
+#nudge[hidden] {
+  display: none;
+}
+#nudge button {
+  flex: none;
+  min-height: 38px;
+  padding: 4px 13px;
+  border-radius: 19px;
+  background: var(--soft);
+  font-weight: 800;
+}

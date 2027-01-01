@@ -39,8 +39,10 @@ export function poseTorso(pet, frame, dt, time) {
       clamp(((frame.pose.sh - frame.pose.hh - frame.fearAmount * 0.04) * frame.model.H) / Lb, -0.6, 0.96),
     ) +
     Math.sin(pet.ph) * 0.13 * frame.runAmount +
-    // with one front leg, the whole front end dips on every step
-    (frame.specialNeeds.gone === 'fR' ? Math.max(0, Math.sin(pet.ph)) * TRIPOD.dip * frame.moveAmount : 0) +
+    // with one front leg, or a sore paw, the whole front end dips on every step
+    (frame.specialNeeds.gone === 'fR' || pet.sore
+      ? Math.max(0, Math.sin(pet.ph)) * TRIPOD.dip * frame.moveAmount
+      : 0) +
     frame.settleAmount * (1 - frame.onSideAmount) * 0.2 -
     (pet.accelerationLean = lerp(
       pet.accelerationLean || 0,

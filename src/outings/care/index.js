@@ -113,6 +113,8 @@ const salonSpots = () => [
   ]),
   spot('Grooming table', SALON.table.x, SALON.table.z, 0.5, 0.9, [
     ['Brush out', 'spabrush'],
+    ['Paw balm', 'spapaws'],
+    ['Ear cleaning', 'spaears'],
     ['Blow dry', 'spadry'],
     ['Nail trim', 'spanails'],
     ['Haircut', 'spatrim'],
@@ -131,9 +133,11 @@ const vetSpots = () => [
   spot('Front desk', VET.desk.x, VET.desk.z, 0.9, 0.9, [
     ['Check in', 'vethello'],
     ['Read my health chart', 'vetchart'],
+    ['Pet care quiz', 'vetquiz'],
   ]),
   spot('Scale', VET.scale.x, VET.scale.z, 0.3, 0.75, [['Weigh in', 'vetweigh']]),
   spot('Exam table', VET.table.x, VET.table.z, 0.5, 0.9, [
+    ['Treat what’s wrong', 'vettreat'],
     ['Checkup', 'vetcheck'],
     ['Booster and sticker', 'vetboost'],
     ['Tooth brushing', 'vetteeth'],

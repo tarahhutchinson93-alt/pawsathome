@@ -934,6 +934,9 @@ function voiceMood(pet) {
   return 'calm';
 }
 
+export const sneeze = (pet) =>
+  synthesizeVoice(scaleVoice(DOG_VOICES.sneeze, voicePitch(pet), voicePitch(pet)));
+
 export const speak = extensible(function (pet, m, vol = 1) {
   if (!isAudioOn() || !pet) {
     return;

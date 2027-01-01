@@ -162,3 +162,11 @@ button in `src/activities/menus.js`. A haircut is `data.trim`, the share of the 
 Anything you would tune has a name, in `src/config` or next to the code that uses it. Waits, chances and angles say what they are: `seconds(1.2)`, `chance(0.3)`, `HALF_PI`.
 
 Model and scenery files still hold many plain coordinates, because that is what a drawing is. Some behavior and animation code also has plain numbers left over from before the split. `npm run lint` counts those per folder (`tools/magic-number-budget.json`) and fails if a folder gains any, so the count only goes down. After naming some, run `node tools/check-magic-numbers.mjs --update`.
+
+### Care needs
+
+`pets/care/care-needs.js` decides when a pet is due a groom or picks up a small trouble, shows it on
+the pet (knots, bandage, bow) and acts out the symptoms. `ui/care-notice.js` shows the notice.
+Everything tunable (how often, the ailments and their treatment steps, the quiz) is in
+`config/care-needs.js`; a new ailment needs an entry there and a line in `SYMPTOMS`. Time only counts
+while the game is being played, one pet is ill at a time, and nothing ever gets worse.
