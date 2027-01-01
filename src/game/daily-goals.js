@@ -48,7 +48,7 @@ export const GOALS = [
   ['meet', 1, 'Introduce a pet to something new', 'decor'],
   ['water', 1, 'Pour fresh water', 'food'],
   ['eat', 2, 'Serve two meals', 'food'],
-  ['pot', 1, 'Take a potty break', 'wash'],
+  ['pot', 1, 'Take a potty break', 'potty'],
 ];
 export const STICKERS = [
   ['pt', 25, 'Soft hands', 'Stroke your pets 25 times', 'pet'],

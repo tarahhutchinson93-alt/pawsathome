@@ -21,7 +21,7 @@ const WAYS_TO_EARN = [
     2,
     'Clean up after potty time',
     'Tap what they left outside to scoop it. Scooping the litter box pays too.',
-    'wash',
+    'potty',
   ],
   [3, 'Tidy the toy basket', 'Tap the basket and ask your pet to put the toys away.', 'explore'],
   [5, 'Give a bath', 'Cover your pet in soap, tap Rinse, then rub off every bubble.', 'wash'],

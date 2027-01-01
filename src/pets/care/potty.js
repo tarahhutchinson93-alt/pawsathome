@@ -164,7 +164,7 @@ export function pottyBreak() {
   if (!pet) {
     return;
   }
-  if (session.menu === 'wash') {
+  if (session.menu === 'potty') {
     setMenu('pet');
   }
   if (pet.data.potty > 78) {
@@ -225,7 +225,16 @@ function litterIn() {
   }
 }
 
+/** A dot on the Potty button when somebody will need to go soon. */
+function flagWhoNeedsToGo() {
+  const isDue = ownPets().some((pet) => pet.data.potty < POTTY_SOON);
+  document.querySelector('#dock [data-m="potty"]')?.classList.toggle('due', isDue);
+}
+
+const POTTY_SOON = 40;
+
 export function pottyStep(dt) {
+  flagWhoNeedsToGo();
   const y = session.place === 'yard';
   for (const pet of pets) {
     if (pet.isVisitor) {
@@ -279,7 +288,7 @@ const moreSoloHabits = {
       pet.open(0.3);
       sound.tone(620, 480, 0.28, 'sine', 0.07);
       if (pet.loc === currentPlaceKey() && i === 0) {
-        say(pet.data.name + ' is by the door and needs to go out. Try Care, then Potty break.');
+        say(pet.data.name + ' is by the door and needs to go out. Tap Potty, then Potty break.');
       }
       holdPose(pet, 'five', Math.PI / 2);
       yield seconds(0.8);

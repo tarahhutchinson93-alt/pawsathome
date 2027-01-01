@@ -27,6 +27,7 @@ export const DOCK_BUTTONS = [
   ['pet', 'Pet'],
   ['food', 'Feed'],
   ['wash', 'Care'],
+  ['potty', 'Potty'],
   ['play', 'Play'],
   ['trick', 'Tricks'],
   ['pals', 'Together'],

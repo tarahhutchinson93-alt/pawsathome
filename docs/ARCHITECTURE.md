@@ -170,3 +170,11 @@ the pet (knots, bandage, bow) and acts out the symptoms. `ui/care-notice.js` sho
 Everything tunable (how often, the ailments and their treatment steps, the quiz) is in
 `config/care-needs.js`; a new ailment needs an entry there and a line in `SYMPTOMS`. Time only counts
 while the game is being played, one pet is ill at a time, and nothing ever gets worse.
+
+### A pet’s own ways
+
+`config/own-ways.js` lists the signature habits, manners with animals and favorite spots, and how
+often pets start things by themselves. `pets/personality/own-ways.js` settles which belong to each pet
+(from its identity, so nothing new is saved) and `pets/personality/own-ideas.js` offers them when a
+pet decides what to do. Animals are whatever an outing lists in `crit` plus the garden visitor, so a
+new creature only needs a name in `ANIMAL_NAMES`.

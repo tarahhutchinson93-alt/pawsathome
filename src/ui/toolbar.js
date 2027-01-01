@@ -22,7 +22,7 @@ import { endBath, startBath } from '../pets/care/bath.js';
 import { cueTray } from '../pets/care/cues.js';
 import { FOODS, drinkWater, feedPet } from '../pets/care/daily-care.js';
 import { tricksFor } from '../pets/care/petting.js';
-import { pottyBreak, scoopLitter } from '../pets/care/potty.js';
+import { messes, mopUp, pottyBreak, scoopLitter } from '../pets/care/potty.js';
 import { giveTreat, treatEveryone, treatsFor } from '../pets/care/treats.js';
 import { ballJoiners } from '../pets/movement/ball-play.js';
 import { playTheirWay } from '../pets/social/chemistry.js';
@@ -171,6 +171,21 @@ function showHowToMoveBowls() {
   if (!isSeeingWholePlace()) toggleOverview();
   session.isMovingBowls = true;
   say('Drag a bowl anywhere you like. Tap Closer when you’re done.');
+}
+
+function pottyButtons() {
+  const buttons = [createElement('button', 'Potty break', pottyBreak)];
+  if (savedGame.lit && session.place !== 'yard') {
+    buttons.push(createElement('button', 'Scoop litter', scoopLitter));
+  }
+  if (messes.some((mess) => mess.o.visible)) {
+    const cleanUp = () => {
+      for (const mess of messes.filter((m) => m.o.visible)) mopUp(mess);
+      drawTray();
+    };
+    buttons.push(createElement('button', 'Clean up', cleanUp));
+  }
+  return buttons;
 }
 
 export function setMenu(m) {
@@ -342,11 +357,8 @@ export const drawTray = extensible(function () {
       A.push(createElement('button', n, () => setTool(k), session.tool === k));
     }
   }
-  if (session.menu === 'wash') {
-    A.push(createElement('button', 'Potty break', pottyBreak));
-    if (savedGame.lit && session.place !== 'yard') {
-      A.push(createElement('button', 'Scoop litter', scoopLitter));
-    }
+  if (session.menu === 'potty') {
+    A.push(...pottyButtons());
   }
   if (session.menu === 'play') {
     for (const [k, n] of [
