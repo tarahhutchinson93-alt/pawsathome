@@ -15,6 +15,8 @@ import { session } from '../../state/session.js';
 import { startIdle } from '../behavior/decisions.js';
 import { writeDiary } from '../personality/nature.js';
 
+/** Knots are seated by looking in at the body from this many radii away. */
+const FROM_OUTSIDE = 4;
 const SYMPTOM_EVERY = [7, 14];
 const HISTORY_KEPT = 6;
 /** Where knots cling: [along the back 0–1, side, height], in body sizes. */
@@ -137,8 +139,9 @@ function dressWithLooks(pet) {
   const parts = [];
   if (looks.bandage) parts.push(pet.at('fLp', bandage(M), vec3(...M.B.fLp)));
   for (const [u, side, height] of KNOT_SPOTS.slice(0, looks.knots)) {
-    const at = vec3(side * (M.Rb + M.fl), M.H + height * M.Rb, (u - 0.5) * M.L);
-    parts.push(pet.at('chest', knot(M), at));
+    const [y, z] = [M.H + height * M.Rb, (u - 0.5) * M.L];
+    const skin = M.surf([side * M.Rb * FROM_OUTSIDE, y, z], [-side, 0, 0]);
+    parts.push(pet.at('chest', knot(M, skin, side), vec3(skin.x + side * M.fl * 0.4, skin.y, skin.z)));
   }
   if (looks.bow) {
     const [x, y, z] = M.hc;

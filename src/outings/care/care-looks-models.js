@@ -18,19 +18,32 @@ export function bandage(M) {
   return g;
 }
 
-export function knot(M) {
-  const size = M.Rb * 0.17;
+/** The coat color of the vertex nearest to a spot, so a tuft matches whatever markings are there. */
+function coatColorAt(M, spot) {
+  const { position, color } = M.g.attributes;
+  const vertex = new THREE.Vector3();
+  let [nearest, best] = [0, Infinity];
+  for (let i = 0; i < position.count; i++) {
+    const distance = vertex.fromBufferAttribute(position, i).distanceToSquared(spot);
+    if (distance < best) [nearest, best] = [i, distance];
+  }
+  return new THREE.Color().fromBufferAttribute(color, nearest);
+}
+
+/** A little tangle: a few locks of the pet’s own fur sticking out the wrong way from its side. */
+export function knot(M, spot, side) {
+  const material = new THREE.MeshStandardMaterial({ roughness: 1 });
+  material.color.copy(coatColorAt(M, spot)).multiplyScalar(0.9);
+  const length = M.fl * 1.3 + M.Rb * 0.07;
+  const strand = new THREE.ConeGeometry(M.Rb * 0.045, length, 5);
+  strand.translate(0, length / 2, 0);
   const g = new THREE.Group();
-  const colors = ['#8a6a48', '#a5845c', '#70543a'];
-  for (let i = 0; i < 6; i++) {
-    const color = fabric(colors[i % colors.length]);
-    const bit = sphere(size * (0.75 - (i % 3) * 0.12), color, 0, 0, 0, 1, 1, 1, 8);
-    bit.position.set(
-      Math.sin(i * 2.1) * size,
-      Math.cos(i * 1.7) * size * 0.7,
-      Math.sin(i * 3.3) * size * 0.8,
-    );
-    g.add(bit);
+  for (let i = 0; i < 11; i++) {
+    const lock = new THREE.Mesh(strand, material);
+    lock.position.set(0, Math.sin(i * 2.4) * M.Rb * 0.07, Math.cos(i * 1.9) * M.Rb * 0.09);
+    // mostly lying back along the body, each at its own angle
+    lock.rotation.set(-1 + Math.sin(i * 3.1) * 0.8, 0, -side * (0.9 + Math.cos(i * 1.3) * 0.35));
+    g.add(lock);
   }
   return g;
 }
